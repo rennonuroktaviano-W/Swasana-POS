@@ -42,3 +42,56 @@
 - Menyiapkan struktur monorepo dan dokumentasi utama
 - Menambahkan aplikasi web awal dengan Next.js
 - Menambahkan aplikasi mobile awal dengan Flutter
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Company profile, POS, dan pesan dari meja (`web`)
+
+**Ringkasan:** Merombak web Warkop Swasana menjadi tiga bagian yang saling tersambung, dengan warna, foto, dan menu yang sama.
+
+#### Fixed
+- [x] Struk dapur sekarang memuat nomor meja dan nama pemesan
+- [x] Nomor transaksi tidak bisa kembar lagi
+- [x] Metode bayar kembali ke Tunai setelah transaksi selesai
+- [x] Pembayaran transfer sekarang meminta konfirmasi uang masuk
+- [x] Mix Platter sekarang punya pilihan sosis atau nugget
+
+#### Add
+- [x] Menambahkan company profile di `/`
+- [x] Menambahkan POS dengan PIN di `/pos`
+- [x] Menambahkan papan pesanan Baru, Diproses, dan Siap
+- [x] Menambahkan riwayat dan omzet per tanggal
+- [x] Menambahkan pembuatan dan cetak QR meja di `/pos/meja`
+- [x] Menambahkan menu pesan pelanggan di `/meja/[nomor]`
+- [x] Menambahkan pelacakan status pesanan di HP pelanggan
+- [x] Menambahkan foto menu dan gambar QRIS dari web sebelumnya
+
+#### UI Update
+- [x] Menerapkan warna merah-krem dan font web sebelumnya
+- [x] Menambahkan animasi hero, pita menu, teks cerita, dan galeri yang mengikuti scroll
+- [x] Menambahkan animasi foto terbang ke keranjang, angka berjalan, dan konfeti
+- [x] Mendukung pengaturan kurangi gerakan di perangkat
+
+#### Logic Update
+- [x] Harga dan total dihitung di server
+- [x] Pengiriman ulang tidak membuat pesanan ganda
+- [x] Pesanan yang belum dibayar tidak bisa diselesaikan
+- [x] Pesanan yang sudah dibayar tidak bisa dibatalkan
+
+#### Backend Update
+- [x] Menambahkan API pesanan meja, pesanan POS, dan login kasir
+- [x] Membatasi percobaan PIN dan jumlah pesanan menunggu per meja
+
+#### Database Update
+- [x] Menambahkan tabel `orders` di SQLite bawaan Node.js
+
+#### Integration Update
+- [x] Menghubungkan pesanan dari QR meja ke POS
+- [x] Menghubungkan perubahan status di POS ke HP pelanggan
+
+**Commit terkait:**
+- Menambahkan data menu, foto, dan API pesanan
+- Menambahkan company profile Warkop Swasana
+- Menambahkan POS dan QR meja
+- Menambahkan menu pesan dari meja untuk pelanggan

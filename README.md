@@ -6,7 +6,7 @@ Aplikasi point of sale Swasana dalam satu repository (monorepo): web dan mobile.
 
 ```text
 Swasana-POS/
-├── web/       Aplikasi web (Next.js, TypeScript, Tailwind CSS)
+├── web/       Company profile, POS, dan pesan dari meja (Next.js)
 ├── flutter/   Aplikasi mobile (Flutter, Dart)
 └── docs/      Dokumentasi
 ```
@@ -15,11 +15,13 @@ Dependency setiap aplikasi dikelola terpisah dan masing-masing bisa dijalankan s
 
 ## Kebutuhan instalasi
 
-- Node.js dan npm (dicoba dengan Node.js 26)
+- Node.js 22.13 atau lebih baru dan npm (dicoba dengan Node.js 26)
 - Flutter 3.47 atau lebih baru dengan Dart 3.13.7
 - Android SDK untuk Android, macOS dan Xcode untuk iOS
 
 ## Menjalankan web
+
+Salin `web/.env.example` menjadi `web/.env.local`, lalu isi `POS_PIN` dan `SESSION_SECRET`.
 
 ```bash
 cd web
@@ -37,4 +39,4 @@ flutter run
 
 Konfigurasi environment dan struktur kode dijelaskan di [README web](web/README.md) dan [README mobile](flutter/README.md). Panduan pengembangan ada di [docs](docs/README.md).
 
-Backend dan database belum ditentukan.
+API dan database pesanan (SQLite) berada di aplikasi web. Aplikasi mobile belum terhubung ke API tersebut.
