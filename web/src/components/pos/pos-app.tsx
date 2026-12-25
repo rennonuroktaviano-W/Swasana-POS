@@ -240,6 +240,7 @@ export function PosApp() {
               </div>
               <MenuGrid
                 items={searchMenu(query, category)}
+                lines={cart.lines}
                 onAdd={(item, variant, photo) => {
                   cart.add(item, variant);
                   flyTo(

@@ -95,3 +95,37 @@
 - Menambahkan company profile Warkop Swasana
 - Menambahkan POS dan QR meja
 - Menambahkan menu pesan dari meja untuk pelanggan
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Kasir POS (`/pos`)
+
+**Ringkasan:** Merapikan grid menu kasir yang kartunya tidak seragam dan banyak ruang kosong.
+
+#### Fixed
+- [x] Kartu tanpa varian tidak lagi memanjang kosong di samping kartu bervarian
+- [x] Tombol pengembangan Next.js tidak lagi menutupi menu
+
+#### Add
+- [x] Menambahkan popup pilihan varian
+- [x] Menambahkan jumlah pesanan di kartu menu
+
+#### UI Update
+- [x] Mengubah kartu menu menjadi seragam dengan foto di atas
+- [x] Mengelompokkan menu berdasarkan kategori
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Merapikan kartu menu dan pilihan varian di POS
