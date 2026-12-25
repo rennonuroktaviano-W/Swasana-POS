@@ -1,0 +1,40 @@
+# Swasana POS
+
+Aplikasi point of sale Swasana dalam satu repository (monorepo): web dan mobile.
+
+## Struktur
+
+```text
+Swasana-POS/
+├── web/       Aplikasi web (Next.js, TypeScript, Tailwind CSS)
+├── flutter/   Aplikasi mobile (Flutter, Dart)
+└── docs/      Dokumentasi
+```
+
+Dependency setiap aplikasi dikelola terpisah dan masing-masing bisa dijalankan sendiri.
+
+## Kebutuhan instalasi
+
+- Node.js dan npm (dicoba dengan Node.js 26)
+- Flutter 3.47 atau lebih baru dengan Dart 3.13.7
+- Android SDK untuk Android, macOS dan Xcode untuk iOS
+
+## Menjalankan web
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+## Menjalankan mobile
+
+```bash
+cd flutter
+flutter pub get
+flutter run
+```
+
+Konfigurasi environment dan struktur kode dijelaskan di [README web](web/README.md) dan [README mobile](flutter/README.md). Panduan pengembangan ada di [docs](docs/README.md).
+
+Backend dan database belum ditentukan.

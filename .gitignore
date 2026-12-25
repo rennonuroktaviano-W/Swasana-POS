@@ -1,0 +1,18 @@
+# Aturan internal agent (tidak boleh masuk GitHub)
+Aturan AGENT/
+Aturan Github.txt
+Prompt Explore AI*
+development_activity_checklist.*
+aturan_github.md
+
+# Environment dan kredensial
+.env
+.env.*
+!.env.example
+
+# Sistem dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
