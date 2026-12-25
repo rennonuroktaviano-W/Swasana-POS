@@ -11,15 +11,11 @@ export class ApiError extends Error {
   }
 }
 
-/** Titik masuk tunggal untuk komunikasi dengan backend. */
+/** Titik masuk tunggal untuk API. Tanpa alamat dasar, memakai server web ini. */
 export async function apiRequest<T>(
   path: string,
   { body, headers, ...options }: ApiRequestOptions = {},
 ): Promise<T> {
-  if (!env.apiBaseUrl) {
-    throw new Error("NEXT_PUBLIC_API_BASE_URL belum diatur.");
-  }
-
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   if (body !== undefined) {
@@ -32,13 +28,12 @@ export async function apiRequest<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+  const data = await response.json().catch(() => undefined);
   if (!response.ok) {
     throw new ApiError(
-      `Permintaan gagal dengan status ${response.status}.`,
+      data?.error ?? "Server sedang bermasalah. Coba lagi sebentar.",
       response.status,
     );
   }
-
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  return data as T;
 }

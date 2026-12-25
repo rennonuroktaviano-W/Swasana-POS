@@ -1,20 +1,27 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import type { Metadata, Viewport } from "next";
+import { Archivo_Black, Kaushan_Script, Poppins } from "next/font/google";
+import { MotionProvider } from "@/components/shared/motion-provider";
 import { env } from "@/lib/env";
 import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo_Black({
+  variable: "--font-archivo",
+  weight: "400",
+  subsets: ["latin"],
+});
+const kaushan = Kaushan_Script({
+  variable: "--font-kaushan",
+  weight: "400",
+  subsets: ["latin"],
+});
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const viewport: Viewport = { themeColor: "#a30f1a" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -29,6 +36,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: siteConfig.name,
     description: siteConfig.description,
+    images: "/menu/nasi-karage-teriyaki.jpg",
   },
 };
 
@@ -36,12 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${kaushan.variable} ${poppins.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+      <body>
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
