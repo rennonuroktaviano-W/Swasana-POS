@@ -19,6 +19,9 @@
   --font-script: var(--font-kaushan), cursive;
 }
 
+/* HP yang dimiringkan: layarnya lebar, tapi sangat pendek. */
+@custom-variant short (@media (max-height: 500px));
+
 @layer base {
   html {
     overflow-x: clip;
@@ -29,6 +32,13 @@
     color: var(--color-ink);
     background: var(--color-paper)
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Ketukan cepat berulang tidak memperbesar layar di HP dan iPad. */
+  button,
+  a,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   button {
     cursor: pointer;

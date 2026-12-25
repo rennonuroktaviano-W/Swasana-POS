@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { motion, useAnimationControls } from "motion/react";
 import { useState } from "react";
+import { Numpad } from "@/components/pos/numpad";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Steam } from "@/components/shared/steam";
 import { Button } from "@/components/shared/button";
@@ -30,19 +31,19 @@ export function LoginForm() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-5">
+    <main className="grid min-h-dvh place-items-center px-5 py-6">
       <motion.div animate={shake} className="w-full max-w-sm">
-        <Steam className="mx-auto h-24 text-brand/50" />
+        <Steam className="mx-auto h-16 text-brand/50" />
         <form
           onSubmit={submit}
-          className="mt-2 grid gap-5 rounded-[2rem] border-2 border-brand bg-card p-8 shadow-press"
+          className="mt-2 grid gap-5 rounded-[2rem] border-2 border-brand bg-card p-6 shadow-press"
         >
           <BrandLogo className="justify-items-center text-5xl" />
           <label className="grid gap-2 text-center text-sm font-medium">
             Masukkan PIN kasir
             <input
               type="password"
-              inputMode="numeric"
+              inputMode="none"
               autoComplete="current-password"
               autoFocus
               required
@@ -63,7 +64,14 @@ export function LoginForm() {
           >
             {error}
           </p>
-          <Button type="submit" disabled={busy || !pin} className="py-3">
+          <Numpad
+            onDigits={(digit) => {
+              setPin((current) => current + digit);
+              setError("");
+            }}
+            onDelete={() => setPin((current) => current.slice(0, -1))}
+          />
+          <Button type="submit" disabled={busy || !pin} className="min-h-14 text-lg">
             {busy ? "Memeriksa…" : "Masuk"}
           </Button>
         </form>

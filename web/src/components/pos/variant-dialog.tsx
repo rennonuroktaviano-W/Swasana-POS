@@ -36,9 +36,9 @@ export function VariantDialog({ item, onChoose, onClose }: VariantDialogProps) {
             key={variant.id}
             type="button"
             onClick={() => onChoose(variant)}
-            className="rounded-2xl border-[1.5px] border-brand bg-white px-4 py-3 text-left transition hover:bg-brand hover:text-white active:scale-95"
+            className="rounded-2xl border-[1.5px] border-brand bg-white min-h-18 px-4 py-3 text-left transition select-none hover:bg-brand hover:text-white active:scale-95"
           >
-            <span className="block text-sm font-semibold">{variant.name}</span>
+            <span className="block font-semibold">{variant.name}</span>
             <span className="text-sm">{formatRupiah(variant.price)}</span>
           </button>
         ))}

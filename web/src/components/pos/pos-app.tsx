@@ -7,14 +7,13 @@ import { CartPanel, type Checkout } from "@/components/pos/cart-panel";
 import { History } from "@/components/pos/history";
 import { MenuGrid } from "@/components/pos/menu-grid";
 import { OrderBoard } from "@/components/pos/order-board";
-import { PaymentForm } from "@/components/pos/payment-form";
+import { PaymentDialog } from "@/components/pos/payment-dialog";
 import { orderPlace } from "@/components/pos/receipt";
 import { ReceiptDialog } from "@/components/pos/receipt-dialog";
 import { Toast, type ToastMessage } from "@/components/pos/toast";
 import { AnimatedRupiah } from "@/components/shared/animated-rupiah";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { CategoryTabs } from "@/components/shared/category-tabs";
-import { Dialog } from "@/components/shared/dialog";
 import { useCart } from "@/hooks/use-cart";
 import { usePolling } from "@/hooks/use-polling";
 import { searchMenu } from "@/lib/menu";
@@ -149,19 +148,22 @@ export function PosApp() {
   }
 
   return (
-    <div className="lg:grid lg:h-dvh lg:grid-cols-[1fr_auto]">
-      <main className="min-w-0 px-4 pb-28 sm:px-6 lg:overflow-y-auto lg:pb-8">
-        <header className="sticky top-0 z-20 -mx-4 mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-brand/15 bg-paper/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-          <BrandLogo className="text-3xl" />
-          <nav aria-label="Bagian POS" className="flex gap-1">
+    <div className="md:grid md:h-dvh md:grid-cols-[1fr_auto]">
+      <main className="min-w-0 px-4 pb-44 sm:px-6 md:overflow-y-auto md:pb-8">
+        <header className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-x-2 border-b border-brand/15 bg-paper px-4 pt-[env(safe-area-inset-top)] sm:-mx-6 sm:px-6">
+          <BrandLogo className="py-2 text-2xl md:hidden lg:grid lg:text-3xl" />
+          <nav
+            aria-label="Bagian POS"
+            className="fixed inset-x-0 bottom-0 z-20 flex border-t border-brand/20 bg-card pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:pb-0"
+          >
             {views.map((name) => (
               <button
                 key={name}
                 type="button"
                 aria-current={view === name ? "page" : undefined}
                 onClick={() => setView(name)}
-                className={`relative px-3 py-2 text-sm font-semibold ${
-                  view === name ? "text-brand" : "text-muted hover:text-brand"
+                className={`relative min-h-16 flex-1 px-3 font-semibold lg:px-5 ${
+                  view === name ? "text-brand" : "text-muted"
                 }`}
               >
                 {name}
@@ -170,7 +172,7 @@ export function PosApp() {
                     key={waiting}
                     initial={{ scale: 2 }}
                     animate={{ scale: 1 }}
-                    className="ml-1.5 inline-grid size-5 place-items-center rounded-full bg-brand text-xs text-white"
+                    className="ml-1.5 inline-grid size-6 place-items-center rounded-full bg-brand text-sm text-white"
                   >
                     {waiting}
                   </motion.span>
@@ -178,21 +180,28 @@ export function PosApp() {
                 {view === name && (
                   <motion.span
                     layoutId="pos-view"
-                    className="absolute inset-x-2 bottom-0 h-0.5 rounded bg-brand"
+                    className="absolute inset-x-3 top-0 h-1 rounded bg-brand md:top-auto md:bottom-0"
                   />
                 )}
               </button>
             ))}
           </nav>
-          <div className="ml-auto flex gap-5 text-sm font-medium text-brand">
-            <Link href="/pos/meja">QR meja</Link>
+          <div className="ml-auto flex text-sm font-medium text-brand">
+            <Link
+              href="/pos/meja"
+              className="flex min-h-14 items-center px-2 whitespace-nowrap"
+            >
+              QR meja
+            </Link>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                if (!window.confirm("Keluar dari kasir?")) return;
                 orderService
                   .logout()
-                  .then(() => window.location.reload(), handleError)
-              }
+                  .then(() => window.location.reload(), handleError);
+              }}
+              className="-mr-2 min-h-14 px-2"
             >
               Keluar
             </button>
@@ -235,7 +244,7 @@ export function PosApp() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Cari menu"
                   aria-label="Cari menu"
-                  className="min-w-40 flex-1 rounded-full border-[1.5px] border-brand bg-card px-4 py-1.5 text-sm"
+                  className="h-12 min-w-40 flex-1 rounded-full border-[1.5px] border-brand bg-card px-5 text-base"
                 />
               </div>
               <MenuGrid
@@ -269,8 +278,8 @@ export function PosApp() {
       <aside
         ref={cartTarget}
         aria-label="Keranjang"
-        className={`fixed inset-0 z-30 bg-card transition-[translate,visibility] duration-300 lg:visible lg:static lg:w-[370px] lg:translate-y-0 lg:border-l-2 lg:border-brand ${
-          view === "Kasir" ? "" : "lg:hidden"
+        className={`fixed inset-0 z-30 bg-card transition-[translate,visibility] duration-300 md:visible md:static md:min-h-0 md:w-[300px] md:overflow-y-auto md:translate-y-0 md:border-l-2 md:border-brand lg:w-[370px] ${
+          view === "Kasir" ? "" : "md:hidden"
         } ${cartOpen ? "translate-y-0" : "invisible translate-y-full"}`}
       >
         <CartPanel
@@ -281,32 +290,25 @@ export function PosApp() {
         />
       </aside>
 
-      {view === "Kasir" && (
+      {view === "Kasir" && cart.count > 0 && (
         <button
           ref={mobileCartTarget}
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed inset-x-4 bottom-4 z-20 flex justify-between rounded-full bg-brand px-6 py-4 font-semibold text-white shadow-xl shadow-brand/30 lg:hidden"
+          className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center justify-between rounded-full bg-brand px-6 text-lg font-semibold text-white shadow-xl shadow-brand/30 md:hidden"
         >
-          <span>{cart.count} item</span>
+          <span>Lihat {cart.count} item</span>
           <AnimatedRupiah value={cart.subtotal} />
         </button>
       )}
 
       {paying && (
-        <Dialog
-          label={`Pembayaran ${paying.number}`}
+        <PaymentDialog
+          title={orderPlace(paying)}
+          subtotal={paying.total}
           onClose={() => setPaying(null)}
-        >
-          <h2 className="font-script text-3xl text-brand">
-            {orderPlace(paying)}
-          </h2>
-          <p className="mt-2 mb-5 text-sm text-muted">{paying.number}</p>
-          <PaymentForm
-            total={paying.total}
-            onPay={(payment) => payOrder(paying, payment)}
-          />
-        </Dialog>
+          onPay={(payment) => payOrder(paying, payment)}
+        />
       )}
       {receipt && (
         <ReceiptDialog

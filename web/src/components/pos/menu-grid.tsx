@@ -45,7 +45,7 @@ export function MenuGrid({ items, lines, onAdd }: MenuGridProps) {
         return (
           <section key={category} aria-label={category}>
             <h2 className="mb-3 font-display text-xl text-brand">{category}</h2>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3.5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-3 lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
               {entries.map((item, index) => {
                 const count = countInCart(item.id);
                 return (
@@ -60,7 +60,7 @@ export function MenuGrid({ items, lines, onAdd }: MenuGridProps) {
                     }}
                     whileTap={{ scale: 0.96 }}
                     onClick={(event) => choose(item, event.currentTarget)}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl border-[1.5px] bg-card text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-press ${
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl select-none border-[1.5px] bg-card text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-press ${
                       count ? "border-brand" : "border-line"
                     }`}
                   >

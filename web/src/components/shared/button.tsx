@@ -15,7 +15,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`rounded-full px-5 py-2.5 text-sm font-semibold transition active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${look} ${className}`}
+      className={`min-h-12 rounded-full px-5 text-sm font-semibold transition active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${look} ${className}`}
       {...props}
     />
   );

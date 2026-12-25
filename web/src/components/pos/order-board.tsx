@@ -109,12 +109,12 @@ export function OrderBoard({
                           {order.payment ? "Lunas" : "Belum bayar"}
                         </span>
                       </div>
-                      <ul className="my-3 grid gap-1.5 text-sm">
+                      <ul className="my-3 grid gap-1.5">
                         {order.items.map((line, index) => (
                           <li key={index}>
                             <b>{line.qty}x</b> {line.name}
                             {line.note && (
-                              <span className="block pl-6 text-xs text-brand">
+                              <span className="block pl-6 text-sm text-brand">
                                 {line.note}
                               </span>
                             )}
@@ -126,7 +126,7 @@ export function OrderBoard({
                         <button
                           type="button"
                           onClick={() => onReceipt(order)}
-                          className="font-medium text-brand underline underline-offset-4"
+                          className="-my-2 min-h-11 px-3 font-medium text-brand underline underline-offset-4"
                         >
                           Struk
                         </button>

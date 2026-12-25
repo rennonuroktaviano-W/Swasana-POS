@@ -67,7 +67,7 @@ function DayHistory({ day, onReceipt }: HistoryProps & { day: string }) {
             <button
               type="button"
               onClick={() => onReceipt(order)}
-              className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-5 border-b border-line px-2 py-3 text-left text-sm transition-colors hover:bg-card"
+              className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-5 border-b border-line px-2 min-h-16 py-3 text-left transition-colors hover:bg-card"
             >
               <span className="tabular-nums">
                 {formatTime(order.createdAt)}
@@ -103,7 +103,7 @@ export function History({ onReceipt }: HistoryProps) {
           onChange={(event) => {
             if (event.target.value) setDay(event.target.value);
           }}
-          className="rounded-xl border-[1.5px] border-brand bg-card px-3 py-2"
+          className="rounded-xl border-[1.5px] border-brand bg-card h-12 px-4 text-base"
         />
       </label>
       <DayHistory key={day} day={day} onReceipt={onReceipt} />

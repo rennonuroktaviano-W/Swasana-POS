@@ -23,7 +23,7 @@ export function CategoryTabs({ value, onChange }: CategoryTabsProps) {
           type="button"
           aria-pressed={category === value}
           onClick={() => onChange(category)}
-          className={`relative shrink-0 rounded-full border-[1.5px] border-brand px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`relative shrink-0 rounded-full border-[1.5px] border-brand min-h-11 px-5 text-sm font-medium transition-colors ${
             category === value ? "text-white" : "bg-card text-brand"
           }`}
         >

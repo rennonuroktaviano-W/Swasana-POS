@@ -66,7 +66,7 @@ export function TableCodes({ tables }: { tables: Table[] }) {
         <div className="flex gap-3">
           <Link
             href="/pos"
-            className="rounded-full border-[1.5px] border-brand px-5 py-2.5 text-sm font-semibold text-brand hover:bg-brand hover:text-white"
+            className="rounded-full border-[1.5px] border-brand inline-flex min-h-12 items-center px-5 text-sm font-semibold text-brand hover:bg-brand hover:text-white"
           >
             Kembali ke kasir
           </Link>
@@ -84,7 +84,7 @@ export function TableCodes({ tables }: { tables: Table[] }) {
           type="url"
           value={address}
           onChange={(event) => setTyped(event.target.value)}
-          className="rounded-xl border-[1.5px] border-line bg-white px-4 py-2.5 focus:border-brand"
+          className="rounded-xl border-[1.5px] border-line bg-white h-12 px-4 text-base focus:border-brand"
         />
       </label>
       <p role="status" className="mt-2 max-w-xl text-sm text-brand">

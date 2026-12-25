@@ -129,3 +129,40 @@
 
 **Commit terkait:**
 - Merapikan kartu menu dan pilihan varian di POS
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Tampilan sentuh dan responsif POS (`/pos`)
+
+**Ringkasan:** Menyesuaikan POS untuk dipakai dengan jari di HP, tablet, dan iPad.
+
+#### Fixed
+- [x] Tombol kecil yang sulit ditekan sekarang minimal 44px
+- [x] Header dan layar bayar tidak lagi melebar ke samping di HP dan iPad tegak
+
+#### Add
+- [x] Menambahkan layar pembayaran dengan tombol angka
+- [x] Menambahkan tombol angka di halaman PIN
+- [x] Menambahkan konfirmasi sebelum keluar dari kasir
+
+#### UI Update
+- [x] Menghapus tombol Kosongkan
+- [x] Memindahkan navigasi ke bawah layar di HP
+- [x] Menampilkan menu dan keranjang berdampingan di iPad tegak dan miring
+- [x] Menyesuaikan tata letak HP yang dimiringkan
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menyesuaikan POS untuk layar sentuh HP dan tablet

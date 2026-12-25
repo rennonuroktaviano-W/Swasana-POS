@@ -21,7 +21,10 @@ const poppins = Poppins({
   subsets: ["latin"],
 });
 
-export const viewport: Viewport = { themeColor: "#a30f1a" };
+export const viewport: Viewport = {
+  themeColor: "#a30f1a",
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
