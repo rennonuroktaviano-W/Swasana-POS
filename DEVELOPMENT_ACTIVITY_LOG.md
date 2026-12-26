@@ -200,3 +200,36 @@
 
 **Commit terkait:**
 - Menambahkan konfigurasi deploy Vercel
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Database pesanan (`web`)
+
+**Ringkasan:** Memindahkan kode penyimpanan pesanan dari SQLite ke Supabase supaya bisa dipakai di Vercel. Sudah diuji di Postgres lokal, belum tersambung ke proyek Supabase.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan driver `postgres`
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Dua kasir tidak bisa membayar pesanan yang sama bersamaan
+
+#### Backend Update
+- [x] Mengubah API pesanan agar memakai Postgres
+- [x] Mencatat percobaan PIN salah di database
+
+#### Database Update
+- [x] Menambahkan migration tabel `orders` dan `login_failures`
+- [x] Menutup akses publik ke kedua tabel dengan Row Level Security
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Mengubah database pesanan ke Supabase

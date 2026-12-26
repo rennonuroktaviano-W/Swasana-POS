@@ -21,7 +21,7 @@ Dependency setiap aplikasi dikelola terpisah dan masing-masing bisa dijalankan s
 
 ## Menjalankan web
 
-Salin `web/.env.example` menjadi `web/.env.local`, lalu isi `POS_PIN` dan `SESSION_SECRET`.
+Salin `web/.env.example` menjadi `web/.env.local`, lalu isi `POS_PIN`, `SESSION_SECRET`, dan `DATABASE_URL`.
 
 ```bash
 cd web
@@ -39,4 +39,4 @@ flutter run
 
 Konfigurasi environment dan struktur kode dijelaskan di [README web](web/README.md) dan [README mobile](flutter/README.md). Panduan pengembangan ada di [docs](docs/README.md).
 
-API dan database pesanan (SQLite) berada di aplikasi web. Aplikasi mobile belum terhubung ke API tersebut.
+API dan database pesanan (Supabase) berada di aplikasi web. Aplikasi mobile belum terhubung ke API tersebut.

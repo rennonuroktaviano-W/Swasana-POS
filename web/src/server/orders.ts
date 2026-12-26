@@ -1,14 +1,12 @@
 import "server-only";
-import { mkdirSync } from "node:fs";
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type postgres from "postgres";
 import { findVariant } from "@/lib/menu";
+import { database } from "@/server/database";
 import { RequestError } from "@/server/http";
 import type {
   Order,
   OrderLine,
   OrderStatus,
-  OrderType,
   Payment,
   PaymentMethod,
 } from "@/types/order";
@@ -16,61 +14,25 @@ import { toDay } from "@/utils/date";
 
 const MAX_WAITING_PER_TABLE = 5;
 
-const globalStore = globalThis as { swasanaDb?: DatabaseSync };
-
-function database() {
-  if (globalStore.swasanaDb) return globalStore.swasanaDb;
-
-  const file =
-    process.env.DATABASE_PATH ||
-    path.join(/* turbopackIgnore: true */ process.cwd(), "data", "swasana.db");
-  mkdirSync(path.dirname(file), { recursive: true });
-  const db = new DatabaseSync(file);
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA busy_timeout = 5000;
-    CREATE TABLE IF NOT EXISTS orders (
-      id TEXT PRIMARY KEY,
-      day TEXT NOT NULL,
-      seq INTEGER NOT NULL,
-      source TEXT NOT NULL,
-      type TEXT NOT NULL,
-      table_no INTEGER,
-      customer TEXT NOT NULL,
-      items TEXT NOT NULL,
-      subtotal INTEGER NOT NULL,
-      discount INTEGER NOT NULL,
-      total INTEGER NOT NULL,
-      status TEXT NOT NULL,
-      payment TEXT,
-      created_at TEXT NOT NULL,
-      UNIQUE (day, seq)
-    );
-    CREATE INDEX IF NOT EXISTS orders_status ON orders (status);
-  `);
-  globalStore.swasanaDb = db;
-  return db;
-}
-
-type Row = Record<string, string | number | null>;
-
-function toOrder(row: Row): Order {
+function toOrder(row: postgres.Row): Order {
   return {
-    id: String(row.id),
-    number: `SW${String(row.day).replaceAll("-", "")}-${String(row.seq).padStart(3, "0")}`,
-    source: row.source as Order["source"],
-    type: row.type as OrderType,
-    table: row.table_no as number | null,
-    customer: String(row.customer),
-    items: JSON.parse(String(row.items)),
-    subtotal: Number(row.subtotal),
-    discount: Number(row.discount),
-    total: Number(row.total),
-    status: row.status as OrderStatus,
-    payment: row.payment ? JSON.parse(String(row.payment)) : null,
-    createdAt: String(row.created_at),
+    id: row.id,
+    number: `SW${row.day.replaceAll("-", "")}-${String(row.seq).padStart(3, "0")}`,
+    source: row.source,
+    type: row.type,
+    table: row.table_no,
+    customer: row.customer,
+    items: row.items,
+    subtotal: row.subtotal,
+    discount: row.discount,
+    total: row.total,
+    status: row.status,
+    payment: row.payment,
+    createdAt: row.created_at.toISOString(),
   };
 }
+
+const asJson = (value: unknown) => database().json(value as postgres.JSONValue);
 
 /* ---------- Validasi masukan ---------- */
 
@@ -127,13 +89,13 @@ function parsePayment(value: unknown, total: number): Payment {
 
 /* ---------- Operasi pesanan ---------- */
 
-const findOrder = (id: string) => {
-  const row = database().prepare("SELECT * FROM orders WHERE id = ?").get(id);
-  return row ? toOrder(row as Row) : null;
-};
+async function findOrder(id: string) {
+  const [row] = await database()`select * from orders where id = ${id}`;
+  return row ? toOrder(row) : null;
+}
 
-export function getOrder(id: string) {
-  const order = findOrder(parseId(id));
+export async function getOrder(id: string) {
+  const order = await findOrder(parseId(id));
   if (!order) throw new RequestError("Pesanan tidak ditemukan.", 404);
   return order;
 }
@@ -152,34 +114,40 @@ type NewOrder = Pick<
   | "payment"
 >;
 
-function insertOrder(order: NewOrder) {
-  const now = new Date();
-  const day = toDay(now);
-  // Nomor dihitung di dalam INSERT supaya dua pesanan tidak mendapat nomor sama.
-  database()
-    .prepare(
-      `INSERT INTO orders (id, day, seq, source, type, table_no, customer, items,
-         subtotal, discount, total, status, payment, created_at)
-       SELECT ?, ?, COALESCE(MAX(seq), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       FROM orders WHERE day = ?`,
-    )
-    .run(
-      order.id,
-      day,
-      order.source,
-      order.type,
-      order.table,
-      order.customer,
-      JSON.stringify(order.items),
-      order.subtotal,
-      order.discount,
-      order.subtotal - order.discount,
-      order.status,
-      order.payment && JSON.stringify(order.payment),
-      now.toISOString(),
-      day,
+async function assertTableHasRoom(sql: postgres.TransactionSql, table: number) {
+  const [{ total }] = await sql`
+    select count(*)::int as total from orders
+    where table_no = ${table} and status = 'baru'`;
+  if (total >= MAX_WAITING_PER_TABLE) {
+    throw new RequestError(
+      "Masih ada pesanan yang menunggu diterima kasir. Tunggu sebentar, ya.",
+      429,
     );
-  return getOrder(order.id);
+  }
+}
+
+async function insertOrder(order: NewOrder) {
+  const day = toDay(new Date());
+  return database().begin(async (sql) => {
+    // Pesanan baru diproses bergantian supaya nomornya tidak pernah sama.
+    await sql`select pg_advisory_xact_lock(hashtext('swasana-orders'))`;
+    // Kiriman ulang karena sinyal putus tidak membuat pesanan ganda.
+    const [existing] = await sql`select * from orders where id = ${order.id}`;
+    if (existing) return toOrder(existing);
+    if (order.table) await assertTableHasRoom(sql, order.table);
+
+    const [row] = await sql`
+      insert into orders (id, day, seq, source, type, table_no, customer, items,
+        subtotal, discount, total, status, payment)
+      select ${order.id}::uuid, ${day}, coalesce(max(seq), 0) + 1,
+        ${order.source}, ${order.type}, ${order.table}::int, ${order.customer},
+        ${asJson(order.items)}, ${order.subtotal}::int, ${order.discount}::int,
+        ${order.subtotal - order.discount}::int, ${order.status},
+        ${order.payment && asJson(order.payment)}::jsonb
+      from orders where day = ${day}
+      returning *`;
+    return toOrder(row);
+  });
 }
 
 const sumLines = (items: OrderLine[]) =>
@@ -188,25 +156,9 @@ const sumLines = (items: OrderLine[]) =>
 export function createTableOrder(table: number, input: unknown) {
   const body = asRecord(input);
   const id = parseId(body.id);
-  // Kiriman ulang karena sinyal putus tidak membuat pesanan ganda.
-  const existing = findOrder(id);
-  if (existing) return existing;
-
   const items = parseLines(body.items);
   const customer = asText(body.customer, 30);
   if (!customer) throw new RequestError("Isi nama pemesan terlebih dahulu.");
-
-  const waiting = database()
-    .prepare(
-      "SELECT COUNT(*) AS total FROM orders WHERE table_no = ? AND status = 'baru'",
-    )
-    .get(table) as { total: number };
-  if (waiting.total >= MAX_WAITING_PER_TABLE) {
-    throw new RequestError(
-      "Masih ada pesanan yang menunggu diterima kasir. Tunggu sebentar, ya.",
-      429,
-    );
-  }
 
   return insertOrder({
     id,
@@ -225,9 +177,6 @@ export function createTableOrder(table: number, input: unknown) {
 export function createPosOrder(input: unknown) {
   const body = asRecord(input);
   const id = parseId(body.id);
-  const existing = findOrder(id);
-  if (existing) return existing;
-
   const items = parseLines(body.items);
   const subtotal = sumLines(items);
   const discount = Number(body.discount ?? 0);
@@ -250,18 +199,15 @@ export function createPosOrder(input: unknown) {
 }
 
 /** Pesanan pada tanggal tertentu, ditambah semua yang belum selesai. */
-export function listOrders(day: string) {
+export async function listOrders(day: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
     throw new RequestError("Tanggal tidak valid.");
   }
-  return database()
-    .prepare(
-      `SELECT * FROM orders
-       WHERE day = ? OR status IN ('baru', 'diproses', 'siap')
-       ORDER BY created_at`,
-    )
-    .all(day)
-    .map((row) => toOrder(row as Row));
+  const rows = await database()`
+    select * from orders
+    where day = ${day} or status in ('baru', 'diproses', 'siap')
+    order by created_at`;
+  return rows.map(toOrder);
 }
 
 const transitions: Record<OrderStatus, OrderStatus[]> = {
@@ -272,9 +218,9 @@ const transitions: Record<OrderStatus, OrderStatus[]> = {
   batal: [],
 };
 
-export function updateOrder(id: string, input: unknown) {
+export async function updateOrder(id: string, input: unknown) {
   const body = asRecord(input);
-  const order = getOrder(id);
+  const order = await getOrder(id);
 
   if (body.payment) {
     if (order.payment) throw new RequestError("Pesanan ini sudah dibayar.", 409);
@@ -282,10 +228,13 @@ export function updateOrder(id: string, input: unknown) {
       throw new RequestError("Pesanan ini sudah dibatalkan.", 409);
     }
     const payment = parsePayment(body.payment, order.total);
-    database()
-      .prepare("UPDATE orders SET payment = ? WHERE id = ?")
-      .run(JSON.stringify(payment), order.id);
-    return getOrder(order.id);
+    // Syarat di UPDATE mencegah dua kasir mengubah pesanan yang sama bersamaan.
+    const [row] = await database()`
+      update orders set payment = ${asJson(payment)}
+      where id = ${order.id} and payment is null and status <> 'batal'
+      returning *`;
+    if (!row) throw new RequestError("Pesanan ini baru saja berubah.", 409);
+    return toOrder(row);
   }
 
   const next = body.status as OrderStatus;
@@ -298,8 +247,11 @@ export function updateOrder(id: string, input: unknown) {
   if (next === "selesai" && !order.payment) {
     throw new RequestError("Terima pembayaran sebelum menyelesaikan pesanan.");
   }
-  database()
-    .prepare("UPDATE orders SET status = ? WHERE id = ?")
-    .run(next, order.id);
-  return getOrder(order.id);
+  const [row] = await database()`
+    update orders set status = ${next}
+    where id = ${order.id} and status = ${order.status}
+      and (${next} <> 'batal' or payment is null)
+    returning *`;
+  if (!row) throw new RequestError("Status pesanan sudah berubah.", 409);
+  return toOrder(row);
 }

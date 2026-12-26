@@ -6,22 +6,14 @@ import {
   SESSION_SECONDS,
 } from "@/server/auth";
 import { readJson, RequestError, respond } from "@/server/http";
-
-const MAX_FAILURES = 10;
-const WINDOW_MS = 60_000;
-let failures: number[] = [];
+import { checkLoginLimit, recordLoginFailure } from "@/server/login-limit";
 
 export function POST(request: Request) {
   return respond(async () => {
-    const now = Date.now();
-    failures = failures.filter((time) => now - time < WINDOW_MS);
-    if (failures.length >= MAX_FAILURES) {
-      throw new RequestError("Terlalu banyak percobaan. Tunggu satu menit.", 429);
-    }
-
+    await checkLoginLimit();
     const body = (await readJson(request)) as { pin?: unknown } | null;
     if (typeof body?.pin !== "string" || !isPinValid(body.pin)) {
-      failures.push(now);
+      await recordLoginFailure();
       throw new RequestError("PIN salah.", 401);
     }
 

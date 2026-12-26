@@ -28,7 +28,7 @@ Salin `.env.example` menjadi `.env.local`.
 | --- | --- |
 | `POS_PIN` | PIN kasir, minimal 6 angka. Menggantinya mengakhiri semua sesi |
 | `SESSION_SECRET` | Teks acak minimal 32 karakter untuk sesi dan QR meja. Menggantinya membuat QR lama tidak berlaku |
-| `DATABASE_PATH` | Lokasi database, bawaan `data/swasana.db` |
+| `DATABASE_URL` | Alamat database Supabase (Transaction pooler) |
 | `NEXT_PUBLIC_SITE_URL` | Alamat web untuk metadata, sitemap, dan robots |
 | `NEXT_PUBLIC_API_BASE_URL` | Kosongkan jika API berada di server web ini |
 
@@ -41,9 +41,19 @@ Salin `.env.example` menjadi `.env.local`.
 
 Harga selalu dihitung di server dari `src/lib/menu.ts`. Jumlah meja diatur di `src/lib/site-config.ts`.
 
-## Database dan hosting
+## Database Supabase
 
-Pesanan disimpan di SQLite bawaan Node.js. Jalankan di satu server dengan penyimpanan tetap (komputer toko atau VPS), lalu cadangkan folder `data`. Hosting serverless seperti Vercel tidak cocok karena berkasnya bisa hilang.
+Pesanan disimpan di Supabase (Postgres). Struktur tabel ada di `supabase/migrations`.
+
+1. Buat proyek Supabase, sebaiknya di region Singapura.
+2. Jalankan isi `supabase/migrations` lewat SQL Editor atau Supabase CLI.
+3. Buka Connect, salin alamat Transaction pooler (port 6543), lalu isi `DATABASE_URL`.
+
+Row Level Security aktif tanpa policy, jadi data hanya bisa dibuka lewat server web. Jangan menaruh `DATABASE_URL` di variabel `NEXT_PUBLIC_`.
+
+## Deploy ke Vercel
+
+Isi `DATABASE_URL`, `POS_PIN`, dan `SESSION_SECRET` di Environment Variables proyek Vercel, lalu jalankan `vercel deploy --prod` dari folder `web`.
 
 ## Struktur `src`
 
