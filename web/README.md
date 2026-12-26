@@ -8,6 +8,7 @@ Aplikasi web Warkop Swasana dengan Next.js (App Router), TypeScript, Tailwind CS
 | `/pos` | Kasir, papan pesanan, dan riwayat (masuk dengan PIN) |
 | `/pos/meja` | Membuat dan mencetak QR meja |
 | `/admin` | Omzet, absensi, jadwal, cuti, gaji, karyawan, dan pengaturan (masuk dengan akun admin) |
+| `/tim` | Aplikasi karyawan versi web, dibuat dengan `npm run build:tim` sebelum deploy |
 | `/meja/[nomor]?k=...` | Menu pelanggan, dibuka dari QR meja |
 
 ## Menjalankan

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class TokenStore {
@@ -6,7 +5,8 @@ abstract interface class TokenStore {
   Future<void> write(String? token);
 }
 
-/// Token disimpan terenkripsi di Keystore Android atau Keychain iOS.
+/// Token disimpan terenkripsi di Keystore Android, Keychain iOS, atau
+/// penyimpanan browser.
 class SecureTokenStore implements TokenStore {
   const SecureTokenStore();
 
@@ -17,7 +17,7 @@ class SecureTokenStore implements TokenStore {
   Future<String?> read() async {
     try {
       return await _storage.read(key: _key);
-    } on PlatformException {
+    } catch (_) {
       // Kunci enkripsi bisa hilang setelah HP dipulihkan. Cukup masuk lagi.
       return null;
     }

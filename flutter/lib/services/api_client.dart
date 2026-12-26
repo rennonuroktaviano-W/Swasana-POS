@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../core/config/app_config.dart';
 
@@ -17,13 +18,14 @@ class ApiException implements Exception {
 
 /// Titik masuk tunggal untuk komunikasi dengan server.
 class ApiClient {
-  ApiClient({this.baseUrl = AppConfig.apiBaseUrl, HttpClient? httpClient})
-    : _httpClient = httpClient ?? HttpClient();
+  ApiClient({String? baseUrl, http.Client? httpClient})
+    : baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
+      _httpClient = httpClient ?? http.Client();
 
   static const _timeout = Duration(seconds: 25);
 
   final String baseUrl;
-  final HttpClient _httpClient;
+  final http.Client _httpClient;
 
   /// Token sesi karyawan. Kosong saat belum masuk.
   String? token;
@@ -44,38 +46,35 @@ class ApiClient {
     }
     try {
       return await _send(method, path, body).timeout(_timeout);
-    } on IOException {
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw const ApiException('Koneksi terlalu lambat. Coba lagi.');
+    } on Exception {
       throw const ApiException(
         'Tidak tersambung. Cek internet lalu coba lagi.',
       );
-    } on TimeoutException {
-      throw const ApiException('Koneksi terlalu lambat. Coba lagi.');
     }
   }
 
   Future<Object?> _send(String method, String path, Object? body) async {
     final sentToken = token;
-    final request = await _httpClient.openUrl(
-      method,
-      Uri.parse('$baseUrl$path'),
-    );
-    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    final request = http.Request(method, Uri.parse('$baseUrl$path'));
+    request.headers['Accept'] = 'application/json';
     if (sentToken != null) {
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $sentToken');
+      request.headers['Authorization'] = 'Bearer $sentToken';
     }
     if (body != null) {
-      request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
     }
 
-    final response = await request.close();
-    final text = await utf8.decodeStream(response);
+    final response = await _httpClient.send(request);
+    final text = await response.stream.bytesToString();
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return text.isEmpty ? null : jsonDecode(text);
     }
-    if (response.statusCode == HttpStatus.unauthorized &&
-        sentToken != null &&
-        sentToken == token) {
+    if (response.statusCode == 401 && sentToken != null && sentToken == token) {
       onExpired?.call();
     }
     throw ApiException(_errorMessage(text), statusCode: response.statusCode);

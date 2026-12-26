@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // Aplikasi karyawan versi web, hasil `npm run build:tim`.
+  rewrites: async () => [{ source: "/tim", destination: "/tim/index.html" }],
   turbopack: {
     rules: {
       "*.css": {

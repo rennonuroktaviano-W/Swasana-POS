@@ -428,3 +428,35 @@
 
 **Commit terkait:**
 - Memperbaiki data admin yang lama dimuat
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Aplikasi karyawan versi web (`/tim`)
+
+**Ringkasan:** Aplikasi karyawan bisa dibuka lewat browser dan dipasang ke layar utama iPhone.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan versi web aplikasi karyawan di `/tim`
+- [x] Menambahkan dependency `http` karena koneksi bawaan Dart tidak tersedia di browser
+
+#### UI Update
+- [x] Menambahkan petunjuk pemasangan di halaman masuk untuk pengguna iPhone
+
+#### Logic Update
+- [x] Di web, foto diambil sebelum lokasi karena Safari hanya membuka kamera setelah tombol disentuh
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Aplikasi web dilayani dari server yang sama dengan API
+
+**Commit terkait:**
+- Menambahkan versi web aplikasi karyawan untuk iPhone

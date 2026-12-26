@@ -1,6 +1,6 @@
 # Swasana Tim
 
-Aplikasi karyawan Warkop Swasana dengan Flutter untuk Android dan iOS.
+Aplikasi karyawan Warkop Swasana dengan Flutter untuk Android, iOS, dan web. Pengguna iPhone memakai versi web di `/tim`.
 
 - Absen masuk dan pulang dengan selfie dan lokasi toko
 - Jadwal 14 hari ke depan dan riwayat absensi
@@ -31,6 +31,18 @@ flutter build apk --release
 ```
 
 Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. APK ini masih memakai kunci debug, cukup untuk dibagikan langsung ke karyawan. Untuk Play Store, buat keystore sendiri dan jangan simpan di repository.
+
+## Versi web
+
+Dari folder `web`:
+
+```bash
+npm run build:tim
+```
+
+Hasilnya masuk ke `web/public/tim` dan tidak di-commit, jadi jalankan perintah ini sebelum deploy. Karyawan membuka `/tim` di Safari, lalu memilih Bagikan > Tambah ke Layar Utama.
+
+Browser tidak bisa mendeteksi aplikasi lokasi palsu seperti di Android.
 
 ## Struktur `lib`
 

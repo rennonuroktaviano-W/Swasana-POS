@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,8 +25,9 @@ class DeviceClockEvidence implements ClockEvidence {
 
   @override
   Future<Map<String, Object>?> collect() async {
-    // Izin lokasi dicek dulu supaya tidak percuma berfoto.
-    await _checkLocationAccess();
+    // Izin lokasi dicek dulu supaya tidak percuma berfoto. Di web tidak, karena
+    // Safari hanya membuka kamera langsung setelah tombol disentuh.
+    if (!kIsWeb) await _checkLocationAccess();
     final photo = await _takePhoto();
     if (photo == null) return null;
     final position = await _locate();
@@ -80,6 +82,14 @@ class DeviceClockEvidence implements ClockEvidence {
           accuracy: LocationAccuracy.best,
           timeLimit: Duration(seconds: 20),
         ),
+      );
+    } on PermissionDeniedException {
+      throw const DeviceException(
+        'Izin lokasi ditolak. Izinkan lokasi untuk aplikasi ini di pengaturan HP, lalu coba lagi.',
+      );
+    } on PositionUpdateException {
+      throw const DeviceException(
+        'Lokasi tidak terbaca. Nyalakan layanan lokasi di HP-mu.',
       );
     } on TimeoutException {
       throw const DeviceException(

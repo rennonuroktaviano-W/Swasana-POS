@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../home/coffee_cup.dart';
 import 'session_controller.dart';
@@ -142,6 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.rose, fontSize: 13),
                       ),
+                      if (AppConfig.needsInstallHint) const _InstallHint(),
                     ],
                   ),
                 ),
@@ -152,4 +154,25 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+}
+
+/// Aplikasi di layar utama menyimpan sesi sendiri, jadi dipasang sebelum masuk.
+class _InstallHint extends StatelessWidget {
+  const _InstallHint();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 18),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      border: Border.all(color: AppColors.rose),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: const Text(
+      'Pasang dulu di iPhone: buka di Safari, sentuh tombol Bagikan, lalu pilih '
+      '“Tambah ke Layar Utama”. Setelah itu buka dari ikonnya.',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Colors.white, fontSize: 14),
+    ),
+  );
 }

@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# aplikasi karyawan versi web, dibuat dengan npm run build:tim
+/public/tim/
+
 # database lokal
 /data/
 
