@@ -166,3 +166,37 @@
 
 **Commit terkait:**
 - Menyesuaikan POS untuk layar sentuh HP dan tablet
+
+---
+
+## 26 Desember 2026
+
+### Project: Swasana POS
+**Modul/Halaman:** Deploy web ke Vercel
+
+**Ringkasan:** Company profile sudah online di https://swasana-pos.vercel.app. Login POS dan pesanan meja belum aktif di sana karena belum ada database online, PIN, dan kunci sesi.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan konfigurasi Vercel dengan server Singapura
+- [x] Menambahkan daftar berkas rahasia dan data yang tidak boleh terunggah
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Alamat web untuk sitemap dan metadata mengikuti alamat Vercel
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menghubungkan aplikasi web ke proyek Vercel `swasana-pos`
+
+**Commit terkait:**
+- Menambahkan konfigurasi deploy Vercel
