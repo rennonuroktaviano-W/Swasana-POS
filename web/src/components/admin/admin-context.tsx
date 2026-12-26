@@ -21,7 +21,12 @@ type Send = <T = unknown>(
   success?: string,
 ) => Promise<T | null>;
 
-type AdminContextValue = { send: Send; busy: boolean; expired: () => void };
+type AdminContextValue = {
+  send: Send;
+  busy: boolean;
+  expired: () => void;
+  notify: (text: string) => void;
+};
 
 const AdminContext = createContext<AdminContextValue | null>(null);
 
@@ -73,8 +78,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ send, busy: pending > 0, expired }),
-    [send, pending, expired],
+    () => ({ send, busy: pending > 0, expired, notify }),
+    [send, pending, expired, notify],
   );
   return (
     <AdminContext value={value}>

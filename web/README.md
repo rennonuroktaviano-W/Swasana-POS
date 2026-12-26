@@ -7,7 +7,7 @@ Aplikasi web Warkop Swasana dengan Next.js (App Router), TypeScript, Tailwind CS
 | `/` | Company profile |
 | `/pos` | Kasir, papan pesanan, dan riwayat (masuk dengan PIN) |
 | `/pos/meja` | Membuat dan mencetak QR meja |
-| `/admin` | Omzet, absensi, jadwal, cuti, gaji, karyawan, dan pengaturan (masuk dengan akun admin) |
+| `/admin` | Omzet, keuangan, absensi, jadwal, cuti, gaji, karyawan, dan pengaturan (masuk dengan akun admin) |
 | `/tim` | Aplikasi karyawan versi web, dibuat dengan `npm run build:tim` sebelum deploy |
 | `/meja/[nomor]?k=...` | Menu pelanggan, dibuka dari QR meja |
 
@@ -65,6 +65,15 @@ Aturan hitungan:
 - Gaji harian = upah × hari hadir. Gaji bulanan tetap. Potongan telat = menit telat × potongan per menit.
 - Gaji yang ditandai dibayar tidak ikut dihitung ulang. Penandaan ini hanya catatan, tidak mengirim uang.
 - Foto absen dihapus setelah 60 hari.
+
+## Laporan keuangan
+
+Laba bersih = penjualan setelah diskon − HPP − gaji − biaya operasional, sebelum pajak.
+
+- HPP diisi per porsi di Keuangan > HPP menu. Perubahan berlaku mulai hari itu, laporan lama tetap.
+- Gaji diambil dari hasil hitungan di menu Gaji. Bulan yang tidak penuh dihitung sebagian.
+- Biaya lain dicatat di Keuangan > Biaya dan masuk penuh pada tanggalnya.
+- PDF dibuat di browser admin. Isinya sama dengan halaman Keuangan ditambah rincian per menu dan per hari.
 
 ## Database Supabase
 

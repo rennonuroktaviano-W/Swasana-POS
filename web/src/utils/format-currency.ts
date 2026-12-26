@@ -5,5 +5,6 @@ const rupiahFormatter = new Intl.NumberFormat("id-ID", {
 });
 
 export function formatRupiah(amount: number): string {
-  return rupiahFormatter.format(amount);
+  // Nol negatif tidak boleh tampil sebagai "-Rp 0".
+  return rupiahFormatter.format(amount || 0);
 }

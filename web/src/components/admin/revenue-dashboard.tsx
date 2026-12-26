@@ -1,31 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { BarChart, type Bar } from "@/components/admin/bar-chart";
-import { DataState, Field, inputClass, PageTitle } from "@/components/admin/ui";
+import { ExportFinance } from "@/components/admin/export-finance";
+import { PeriodPicker, usePeriod } from "@/components/admin/period-picker";
+import { DataState, PageTitle } from "@/components/admin/ui";
 import { AnimatedRupiah } from "@/components/shared/animated-rupiah";
-import { Segmented } from "@/components/shared/segmented";
 import { useResource } from "@/hooks/use-resource";
 import type { RevenueReport } from "@/types/hris";
-import { addDays, daysBetween, formatDay, formatMonth, toDay } from "@/utils/date";
+import { formatDay, formatMonth } from "@/utils/date";
 import { formatRupiah } from "@/utils/format-currency";
-
-const ranges = ["Hari ini", "7 hari", "30 hari", "Bulan ini", "Pilih"] as const;
-type Range = (typeof ranges)[number];
 
 const compact = new Intl.NumberFormat("id-ID", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
-
-function rangeDays(range: Range, today: string, custom: { from: string; to: string }) {
-  if (range === "Hari ini") return { from: today, to: today };
-  if (range === "7 hari") return { from: addDays(today, -6), to: today };
-  if (range === "30 hari") return { from: addDays(today, -29), to: today };
-  if (range === "Bulan ini") return { from: `${today.slice(0, 7)}-01`, to: today };
-  return custom;
-}
 
 /** Lebih dari dua bulan digabung per bulan supaya batang tetap terbaca. */
 function toBars(days: RevenueReport["days"]): Bar[] {
@@ -203,11 +193,7 @@ function Report({ report }: { report: RevenueReport }) {
 }
 
 export function RevenueDashboard() {
-  const [today] = useState(() => toDay(new Date()));
-  const [range, setRange] = useState<Range>("7 hari");
-  const [custom, setCustom] = useState({ from: addDays(today, -29), to: today });
-  const { from, to } = rangeDays(range, today, custom);
-  const isValid = daysBetween(from, to) >= 1 && daysBetween(from, to) <= 366;
+  const { from, to, isValid, picker } = usePeriod("7 hari");
   const { data, error } = useResource<RevenueReport>(
     `/api/admin/omzet?from=${from}&to=${to}`,
   );
@@ -215,35 +201,9 @@ export function RevenueDashboard() {
   return (
     <>
       <PageTitle title="Omzet">
-        <div className="no-scrollbar w-full overflow-x-auto sm:w-auto">
-          <div className="min-w-[27rem]">
-            <Segmented
-              label="Rentang waktu"
-              options={ranges}
-              value={range}
-              onChange={setRange}
-            />
-          </div>
-        </div>
+        <ExportFinance from={from} to={to} disabled={!isValid} />
       </PageTitle>
-      {range === "Pilih" && (
-        <div className="mb-5 grid max-w-md grid-cols-2 gap-3">
-          {(["from", "to"] as const).map((key) => (
-            <Field key={key} label={key === "from" ? "Dari" : "Sampai"}>
-              <input
-                type="date"
-                value={custom[key]}
-                max={today}
-                onChange={(event) =>
-                  event.target.value &&
-                  setCustom({ ...custom, [key]: event.target.value })
-                }
-                className={inputClass}
-              />
-            </Field>
-          ))}
-        </div>
-      )}
+      <PeriodPicker {...picker} />
       {!isValid ? (
         <DataState empty="Pilih rentang 1 sampai 366 hari." />
       ) : data ? (

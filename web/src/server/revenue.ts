@@ -1,19 +1,16 @@
 import "server-only";
 import { database } from "@/server/database";
-import { RequestError } from "@/server/http";
-import { requireDay } from "@/server/input";
+import { requireRange } from "@/server/input";
 import type { RevenueReport } from "@/types/hris";
-import { addDays, daysBetween, toDay } from "@/utils/date";
+import { addDays, previousPeriod, toDay } from "@/utils/date";
 
 /** Omzet dihitung dari pesanan yang sudah dibayar, per tanggal pesanan. */
 export async function getRevenue(
   fromInput: string | null,
   toInput: string | null,
 ): Promise<RevenueReport> {
-  const from = requireDay(fromInput);
-  const to = requireDay(toInput);
-  const length = daysBetween(from, to);
-  if (length < 1 || length > 366) throw new RequestError("Rentang tanggal tidak valid.");
+  const { from, to, length } = requireRange(fromInput, toInput);
+  const before = previousPeriod(from, to);
 
   const sql = database();
   const paid = sql`payment is not null and status <> 'batal'`;
@@ -24,7 +21,7 @@ export async function getRevenue(
     sql`select day, sum(total)::float8 as revenue, count(*)::int as transactions
       from orders where ${inRange} group by day`,
     sql`select coalesce(sum(total), 0)::float8 as revenue from orders
-      where ${paid} and day between ${addDays(from, -length)} and ${addDays(from, -1)}`,
+      where ${paid} and day between ${before.from} and ${before.to}`,
     sql`select extract(hour from created_at at time zone 'Asia/Jakarta')::int as hour,
         count(*)::int as transactions
       from orders where ${inRange} group by 1 order by 1`,

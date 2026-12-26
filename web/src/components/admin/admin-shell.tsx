@@ -8,6 +8,7 @@ import { AdminProvider, useAdmin } from "@/components/admin/admin-context";
 
 const pages = [
   { href: "/admin", label: "Omzet" },
+  { href: "/admin/keuangan", label: "Keuangan" },
   { href: "/admin/absensi", label: "Absensi" },
   { href: "/admin/jadwal", label: "Jadwal" },
   { href: "/admin/cuti", label: "Cuti & izin" },

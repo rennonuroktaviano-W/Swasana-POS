@@ -1,5 +1,6 @@
 import "server-only";
 import { RequestError } from "@/server/http";
+import { daysBetween } from "@/utils/date";
 
 export const asRecord = (value: unknown) =>
   (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
@@ -47,6 +48,17 @@ export function requireDay(value: unknown, label = "Tanggal") {
     }
   }
   throw new RequestError(`${label} tidak valid.`);
+}
+
+/** Rentang tanggal laporan, paling lama satu tahun. */
+export function requireRange(fromInput: unknown, toInput: unknown) {
+  const from = requireDay(fromInput);
+  const to = requireDay(toInput);
+  const length = daysBetween(from, to);
+  if (length < 1 || length > 366) {
+    throw new RequestError("Rentang tanggal tidak valid.");
+  }
+  return { from, to, length };
 }
 
 export function requireMonth(value: unknown) {

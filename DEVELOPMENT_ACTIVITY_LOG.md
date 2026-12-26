@@ -460,3 +460,38 @@
 
 **Commit terkait:**
 - Menambahkan versi web aplikasi karyawan untuk iPhone
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Keuangan (`/admin/keuangan`) dan Omzet
+
+**Ringkasan:** Menambahkan laporan laba rugi dengan HPP dan biaya operasional yang bisa diunduh sebagai PDF.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan halaman Keuangan berisi laba rugi, biaya, dan HPP menu
+- [x] Menambahkan tombol Export PDF di halaman Omzet dan Keuangan
+- [x] Menambahkan dependency `@react-pdf/renderer` untuk membuat PDF di browser
+
+#### UI Update
+- [x] Menambahkan pilihan rentang "Bulan lalu"
+
+#### Logic Update
+- [x] Menghitung laba kotor, laba bersih, margin, rasio biaya, dan titik impas
+- [x] Memberi tahu jika HPP, gaji, atau biaya belum diisi
+- [x] Pembanding untuk bulan penuh memakai bulan sebelumnya
+
+#### Backend Update
+- [x] Menambahkan API keuangan, HPP, dan biaya untuk admin
+
+#### Database Update
+- [x] Menambahkan tabel modal menu dan biaya operasional
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan laporan keuangan dan export PDF
