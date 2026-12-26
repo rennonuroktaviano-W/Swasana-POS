@@ -1,31 +1,24 @@
 import 'package:flutter/material.dart';
 
-import '../features/home/presentation/home_page.dart';
+import '../core/theme/app_theme.dart';
+import '../features/auth/login_page.dart';
+import '../features/auth/session_controller.dart';
+import '../features/shell/shell_page.dart';
 
-abstract final class AppRoutes {
-  static const home = '/';
-}
-
-abstract final class AppRouter {
-  static Route<void> onGenerateRoute(RouteSettings settings) {
-    return MaterialPageRoute<void>(
-      settings: settings,
-      builder: (_) => switch (settings.name) {
-        AppRoutes.home => const HomePage(),
-        _ => const _NotFoundPage(),
-      },
-    );
-  }
-}
-
-class _NotFoundPage extends StatelessWidget {
-  const _NotFoundPage();
+/// Halaman pertama mengikuti status sesi karyawan.
+class SessionRouter extends StatelessWidget {
+  const SessionRouter({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: const Center(child: Text('Halaman tidak ditemukan')),
-    );
-  }
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 350),
+    child: switch (SessionScope.watch(context).status) {
+      SessionStatus.loading => const ColoredBox(
+        color: AppColors.brand,
+        child: SizedBox.expand(),
+      ),
+      SessionStatus.signedOut => const LoginPage(),
+      SessionStatus.signedIn => const ShellPage(),
+    },
+  );
 }

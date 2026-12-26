@@ -17,8 +17,43 @@ const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
   timeStyle: "short",
 });
 
+const longDayFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+const monthFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "UTC",
+  month: "long",
+  year: "numeric",
+});
+
 /** Tanggal WIB dengan bentuk YYYY-MM-DD. */
 export const toDay = (date: Date) => dayFormatter.format(date);
 export const formatTime = (iso: string) => timeFormatter.format(new Date(iso));
 export const formatDateTime = (iso: string) =>
   dateTimeFormatter.format(new Date(iso));
+
+const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+
+/** Menggeser YYYY-MM-DD tanpa terpengaruh zona waktu perangkat. */
+export function addDays(day: string, amount: number) {
+  const date = utc(day);
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
+export const daysBetween = (from: string, to: string) =>
+  Math.round((+utc(to) - +utc(from)) / 86_400_000) + 1;
+/** Senin pada pekan yang sama. */
+export const mondayOf = (day: string) =>
+  addDays(day, -((utc(day).getUTCDay() + 6) % 7));
+export const formatDay = (day: string) => longDayFormatter.format(utc(day));
+export const formatMonth = (month: string) =>
+  monthFormatter.format(utc(`${month}-01`));
+export const lastDayOf = (month: string) => {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10);
+};
+/** Jam WIB HH:MM untuk isian formulir. */
+export const toClock = (iso: string) => formatTime(iso).replace(".", ":");

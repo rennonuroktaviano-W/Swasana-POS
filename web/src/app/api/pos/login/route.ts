@@ -5,7 +5,7 @@ import {
   SESSION_COOKIE,
   SESSION_SECONDS,
 } from "@/server/auth";
-import { readJson, RequestError, respond } from "@/server/http";
+import { isHttps, readJson, RequestError, respond } from "@/server/http";
 import { checkLoginLimit, recordLoginFailure } from "@/server/login-limit";
 
 export function POST(request: Request) {
@@ -17,13 +17,10 @@ export function POST(request: Request) {
       throw new RequestError("PIN salah.", 401);
     }
 
-    const isHttps =
-      (request.headers.get("x-forwarded-proto") ??
-        new URL(request.url).protocol) .startsWith("https");
     (await cookies()).set(SESSION_COOKIE, createSession(), {
       httpOnly: true,
       sameSite: "strict",
-      secure: isHttps,
+      secure: isHttps(request),
       maxAge: SESSION_SECONDS,
       path: "/",
     });

@@ -3,6 +3,7 @@ import type postgres from "postgres";
 import { findVariant } from "@/lib/menu";
 import { database } from "@/server/database";
 import { RequestError } from "@/server/http";
+import { asRecord, asText, requireId } from "@/server/input";
 import type {
   Order,
   OrderLine,
@@ -41,21 +42,8 @@ const asJson = (value: unknown) => database().json(value as postgres.JSONValue);
 
 /* ---------- Validasi masukan ---------- */
 
-const asRecord = (value: unknown) =>
-  (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-
-const asText = (value: unknown, maxLength: number) =>
-  typeof value === "string" ? value.trim().slice(0, maxLength) : "";
-
-function parseId(value: unknown) {
-  if (
-    typeof value !== "string" ||
-    !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)
-  ) {
-    throw new RequestError("Kode pesanan tidak valid.");
-  }
-  return value;
-}
+const parseId = (value: unknown) =>
+  requireId(value, "Kode pesanan tidak valid.");
 
 function parseLines(value: unknown): OrderLine[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > 40) {

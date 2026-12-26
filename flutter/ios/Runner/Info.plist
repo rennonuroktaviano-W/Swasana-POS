@@ -7,7 +7,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Swasana POS</string>
+	<string>Swasana Tim</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera dipakai untuk foto saat absen.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lokasi dipakai untuk memastikan kamu absen di toko.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Aplikasi hanya memakai foto dari kamera untuk absen.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

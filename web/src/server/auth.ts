@@ -16,12 +16,12 @@ function requiredEnv(name: "POS_PIN" | "SESSION_SECRET", minLength: number) {
   return value;
 }
 
-const sign = (text: string) =>
+export const sign = (text: string) =>
   createHmac("sha256", requiredEnv("SESSION_SECRET", 32))
     .update(text)
     .digest("hex");
 
-function safeEqual(a: string, b: string) {
+export function safeEqual(a: string, b: string) {
   const hash = (text: string) => createHash("sha256").update(text).digest();
   return timingSafeEqual(hash(a), hash(b));
 }

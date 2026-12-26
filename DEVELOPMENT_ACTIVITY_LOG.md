@@ -362,3 +362,38 @@
 
 **Commit terkait:**
 - Menghapus tautan kasir dari company profile
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Admin (`/admin`) dan aplikasi karyawan (Flutter)
+
+**Ringkasan:** Menambahkan sistem HRIS. Karyawan memakai aplikasi Flutter, admin mengontrol omzet dan seluruh data karyawan dari web.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan halaman admin untuk omzet, absensi, jadwal, cuti, gaji, karyawan, dan pengaturan
+- [x] Menambahkan aplikasi karyawan untuk absen, jadwal, cuti, dan slip gaji
+- [x] Menambahkan skrip pembuatan akun admin
+
+#### UI Update
+- [x] Mengganti tampilan awal, ikon, dan nama aplikasi Flutter mengikuti merek Swasana
+
+#### Logic Update
+- [x] Absen wajib selfie, berada dalam radius toko, dan menolak lokasi palsu
+- [x] Menghitung keterlambatan dan gaji dari jadwal serta absensi
+
+#### Backend Update
+- [x] Menambahkan API admin dan API karyawan dengan sesi terpisah dari kasir
+- [x] Memisahkan batas percobaan masuk untuk kasir, admin, dan tiap karyawan
+
+#### Database Update
+- [x] Menambahkan tabel karyawan, jadwal, absensi, foto absen, cuti, gaji, pengumuman, pengaturan, dan admin
+
+#### Integration Update
+- [x] Menghubungkan aplikasi Flutter ke API web
+
+**Commit terkait:**
+- Menambahkan HRIS karyawan dan halaman admin

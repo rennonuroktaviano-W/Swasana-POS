@@ -1,13 +1,13 @@
 # Swasana POS
 
-Aplikasi point of sale Swasana dalam satu repository (monorepo): web dan mobile.
+Sistem Warkop Swasana dalam satu repository (monorepo): kasir, admin, dan aplikasi karyawan.
 
 ## Struktur
 
 ```text
 Swasana-POS/
-├── web/       Company profile, POS, dan pesan dari meja (Next.js)
-├── flutter/   Aplikasi mobile (Flutter, Dart)
+├── web/       Company profile, POS, pesan dari meja, dan admin (Next.js)
+├── flutter/   Aplikasi karyawan (Flutter, Dart)
 └── docs/      Dokumentasi
 ```
 
@@ -39,4 +39,4 @@ flutter run
 
 Konfigurasi environment dan struktur kode dijelaskan di [README web](web/README.md) dan [README mobile](flutter/README.md). Panduan pengembangan ada di [docs](docs/README.md).
 
-API dan database pesanan (Supabase) berada di aplikasi web. Aplikasi mobile belum terhubung ke API tersebut.
+API dan database (Supabase) berada di aplikasi web. Aplikasi karyawan memakai API yang sama lewat `/api/karyawan`.

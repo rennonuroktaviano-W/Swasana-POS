@@ -1,6 +1,13 @@
-# Swasana POS Mobile
+# Swasana Tim
 
-Aplikasi mobile Swasana POS dengan Flutter untuk Android dan iOS.
+Aplikasi karyawan Warkop Swasana dengan Flutter untuk Android dan iOS.
+
+- Absen masuk dan pulang dengan selfie dan lokasi toko
+- Jadwal 14 hari ke depan dan riwayat absensi
+- Pengajuan cuti, izin, dan sakit
+- Slip gaji dan pengumuman dari admin
+
+Karyawan masuk dengan kode dan PIN yang dibuat admin di `/admin/karyawan`.
 
 ## Menjalankan
 
@@ -9,7 +16,7 @@ flutter pub get
 flutter run
 ```
 
-Alamat backend diberikan saat aplikasi dijalankan:
+Aplikasi memakai server online. Untuk server lain:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://alamat-api
@@ -17,15 +24,24 @@ flutter run --dart-define=API_BASE_URL=https://alamat-api
 
 Build iOS membutuhkan macOS dan Xcode.
 
+## Membuat APK
+
+```bash
+flutter build apk --release
+```
+
+Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. APK ini masih memakai kunci debug, cukup untuk dibagikan langsung ke karyawan. Untuk Play Store, buat keystore sendiri dan jangan simpan di repository.
+
 ## Struktur `lib`
 
-- `app`: aplikasi utama dan navigasi
-- `core`: konfigurasi dan tema
+- `app`: aplikasi utama dan pemilihan halaman sesuai sesi
+- `core`: konfigurasi, tema, dan format tanggal atau uang
 - `features`: fitur, satu folder per fitur
+- `models`: data dari server
 - `shared`: widget yang dipakai ulang
-- `services`: komunikasi dengan API
+- `services`: API, penyimpanan token, kamera, dan lokasi
 
-State memakai `ChangeNotifier` bawaan Flutter. Gambar disimpan di `assets/images`.
+State memakai `ChangeNotifier` bawaan Flutter. Font di `assets/fonts` berlisensi SIL Open Font License.
 
 ## Pemeriksaan
 

@@ -7,6 +7,7 @@ Aplikasi web Warkop Swasana dengan Next.js (App Router), TypeScript, Tailwind CS
 | `/` | Company profile |
 | `/pos` | Kasir, papan pesanan, dan riwayat (masuk dengan PIN) |
 | `/pos/meja` | Membuat dan mencetak QR meja |
+| `/admin` | Omzet, absensi, jadwal, cuti, gaji, karyawan, dan pengaturan (masuk dengan akun admin) |
 | `/meja/[nomor]?k=...` | Menu pelanggan, dibuka dari QR meja |
 
 ## Menjalankan
@@ -43,9 +44,30 @@ Untuk QRIS, pelanggan wajib melampirkan bukti bayar. Pesanan baru masuk dapur se
 
 Harga selalu dihitung di server dari `src/lib/menu.ts`. Jumlah meja diatur di `src/lib/site-config.ts`.
 
+## Admin dan HRIS
+
+Buat akun admin pertama, atau ganti password-nya, dari folder `web`:
+
+```bash
+node scripts/buat-admin.mjs owner
+```
+
+Password diketik langsung di terminal dan hanya hash-nya yang disimpan di database.
+
+1. Isi lokasi toko di Pengaturan. Karyawan belum bisa absen sebelum lokasi diisi.
+2. Tambahkan karyawan. Kode dan PIN yang muncul dipakai untuk masuk ke aplikasi Flutter.
+3. Susun jadwal, lalu hitung gaji di akhir bulan.
+
+Aturan hitungan:
+
+- Telat dihitung sejak jam mulai shift jika melewati toleransi.
+- Gaji harian = upah × hari hadir. Gaji bulanan tetap. Potongan telat = menit telat × potongan per menit.
+- Gaji yang ditandai dibayar tidak ikut dihitung ulang. Penandaan ini hanya catatan, tidak mengirim uang.
+- Foto absen dihapus setelah 60 hari.
+
 ## Database Supabase
 
-Pesanan disimpan di Supabase (Postgres). Struktur tabel ada di `supabase/migrations`.
+Pesanan dan data karyawan disimpan di Supabase (Postgres). Struktur tabel ada di `supabase/migrations`.
 
 1. Buat proyek Supabase, sebaiknya di region Singapura.
 2. Jalankan isi `supabase/migrations` lewat SQL Editor atau Supabase CLI.
@@ -60,9 +82,9 @@ Isi `DATABASE_URL`, `POS_PIN`, dan `SESSION_SECRET` di Environment Variables pro
 ## Struktur `src`
 
 - `app`: halaman dan API
-- `components`: `site`, `pos`, `meja`, dan `shared`
+- `components`: `site`, `pos`, `meja`, `admin`, dan `shared`
 - `hooks`: React hooks
-- `server`: sesi, database, dan aturan pesanan (hanya berjalan di server)
+- `server`: sesi, database, aturan pesanan, dan HRIS (hanya berjalan di server)
 - `services`: pemanggilan API dari browser
 - `lib`: data menu dan konfigurasi
 - `types`: tipe TypeScript bersama
