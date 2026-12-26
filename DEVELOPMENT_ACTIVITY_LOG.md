@@ -233,3 +233,35 @@
 
 **Commit terkait:**
 - Mengubah database pesanan ke Supabase
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Sambungan Supabase dan Vercel
+
+**Ringkasan:** Menyambungkan web online ke proyek Supabase `swasana-pos` di Singapura. Pesanan meja, status, dan pembayaran sudah diuji sampai terbaca di server online.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan skrip untuk menyambungkan Supabase tanpa menampilkan password
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Menerapkan migration tabel pesanan ke Supabase
+
+#### Integration Update
+- [x] Menyimpan variabel rahasia di Vercel
+- [x] Menghubungkan Vercel ke Supabase
+
+**Commit terkait:**
+- Menyambungkan web online ke Supabase
