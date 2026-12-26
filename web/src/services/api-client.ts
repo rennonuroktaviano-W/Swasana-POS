@@ -18,14 +18,15 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
-  if (body !== undefined) {
+  const isFile = body instanceof Blob;
+  if (body !== undefined && !isFile) {
     requestHeaders.set("Content-Type", "application/json");
   }
 
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     ...options,
     headers: requestHeaders,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || isFile ? body : JSON.stringify(body),
   });
 
   const data = await response.json().catch(() => undefined);

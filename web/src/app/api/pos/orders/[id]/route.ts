@@ -1,15 +1,21 @@
-import { isCashier } from "@/server/auth";
-import { readJson, RequestError, respond } from "@/server/http";
+import { requireCashier } from "@/server/auth";
+import { readJson, respond } from "@/server/http";
 import { updateOrder } from "@/server/orders";
+import { approveProof, rejectProof } from "@/server/qris";
 
 export function PATCH(
   request: Request,
   { params }: RouteContext<"/api/pos/orders/[id]">,
 ) {
   return respond(async () => {
-    if (!(await isCashier())) {
-      throw new RequestError("Sesi kasir berakhir. Masuk lagi.", 401);
-    }
-    return updateOrder((await params).id, await readJson(request));
+    await requireCashier();
+    const { id } = await params;
+    const body = (await readJson(request)) as {
+      qris?: unknown;
+      reason?: unknown;
+    } | null;
+    if (body?.qris === "setujui") return approveProof(id);
+    if (body?.qris === "tolak") return rejectProof(id, body.reason);
+    return updateOrder(id, body);
   });
 }

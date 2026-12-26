@@ -5,6 +5,7 @@ import type {
   OrderStatus,
   OrderType,
   PaymentInput,
+  TablePayment,
 } from "@/types/order";
 
 type PosOrderInput = {
@@ -21,6 +22,7 @@ type TableOrderInput = {
   table: number;
   key: string;
   customer: string;
+  payWith: TablePayment;
   items: OrderLineInput[];
 };
 
@@ -44,4 +46,24 @@ export const orderService = {
   createFromTable: (body: TableOrderInput) =>
     apiRequest<Order>("/api/meja/orders", { method: "POST", body }),
   track: (id: string) => apiRequest<Order>(`/api/meja/orders/${id}`),
+  choosePayment: (id: string, payWith: TablePayment) =>
+    apiRequest<Order>(`/api/meja/orders/${id}`, {
+      method: "PATCH",
+      body: { payWith },
+    }),
+  sendProof: (id: string, image: Blob) =>
+    apiRequest<Order>(`/api/meja/orders/${id}/bukti`, {
+      method: "PUT",
+      body: image,
+    }),
+  approveProof: (id: string) =>
+    apiRequest<Order>(`/api/pos/orders/${id}`, {
+      method: "PATCH",
+      body: { qris: "setujui" },
+    }),
+  rejectProof: (id: string, reason: string) =>
+    apiRequest<Order>(`/api/pos/orders/${id}`, {
+      method: "PATCH",
+      body: { qris: "tolak", reason },
+    }),
 };

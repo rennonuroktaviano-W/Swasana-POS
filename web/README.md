@@ -39,6 +39,8 @@ Salin `.env.example` menjadi `.env.local`.
 3. Pesanan muncul di tab Pesanan pada POS dalam sekitar 3 detik.
 4. Kasir menerima, menandai siap, menerima pembayaran, lalu menyelesaikan pesanan. Status di HP pelanggan ikut berubah.
 
+Untuk QRIS, pelanggan wajib melampirkan bukti bayar. Pesanan baru masuk dapur setelah kasir mencocokkan uang masuk dan menyetujui bukti itu. Bukti dihapus setelah 30 hari.
+
 Harga selalu dihitung di server dari `src/lib/menu.ts`. Jumlah meja diatur di `src/lib/site-config.ts`.
 
 ## Database Supabase

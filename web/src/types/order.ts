@@ -16,6 +16,22 @@ export type PaymentInput = { method: PaymentMethod; paid: number };
 
 export type Payment = PaymentInput & { change: number; paidAt: string };
 
+/** Cara bayar yang dipilih pelanggan di meja. */
+export type TablePayment = "Kasir" | "QRIS";
+
+export const qrisRejectReasons = [
+  "Uang belum masuk",
+  "Nominal tidak sesuai",
+  "Bukti tidak jelas",
+] as const;
+
+export type Qris = {
+  state: "kosong" | "menunggu" | "ditolak" | "disetujui";
+  reason: string;
+  /** Gambar yang sama pernah dipakai di pesanan lain. */
+  duplicate: boolean;
+};
+
 export type Order = {
   id: string;
   number: string;
@@ -29,5 +45,6 @@ export type Order = {
   total: number;
   status: OrderStatus;
   payment: Payment | null;
+  qris: Qris | null;
   createdAt: string;
 };

@@ -6,14 +6,20 @@ import { BottomSheet } from "@/components/meja/bottom-sheet";
 import { AnimatedRupiah } from "@/components/shared/animated-rupiah";
 import { Button } from "@/components/shared/button";
 import { Quantity } from "@/components/shared/quantity";
+import { Segmented } from "@/components/shared/segmented";
 import type { useCart } from "@/hooks/use-cart";
+import type { TablePayment } from "@/types/order";
 import { formatRupiah } from "@/utils/format-currency";
+
+const payments: readonly TablePayment[] = ["Kasir", "QRIS"];
 
 type CartSheetProps = {
   table: number;
   cart: ReturnType<typeof useCart>;
   customer: string;
   onCustomer: (name: string) => void;
+  payWith: TablePayment;
+  onPayWith: (payment: TablePayment) => void;
   busy: boolean;
   error: string;
   onSubmit: () => void;
@@ -25,6 +31,8 @@ export function CartSheet({
   cart,
   customer,
   onCustomer,
+  payWith,
+  onPayWith,
   busy,
   error,
   onSubmit,
@@ -96,6 +104,20 @@ export function CartSheet({
             className="rounded-2xl border-[1.5px] border-line bg-white px-4 py-3 text-base font-normal focus:border-brand"
           />
         </label>
+        <div className="grid gap-2 text-sm">
+          <p className="font-semibold">Bayar lewat</p>
+          <Segmented
+            label="Bayar lewat"
+            options={payments}
+            value={payWith}
+            onChange={onPayWith}
+          />
+          <p className="text-muted">
+            {payWith === "QRIS"
+              ? "Bayar lalu lampirkan buktinya. Pesanan dibuat setelah kasir menyetujui."
+              : "Bayar langsung di kasir."}
+          </p>
+        </div>
         <p className="flex justify-between font-display text-2xl text-brand">
           <span>Total</span>
           <AnimatedRupiah value={cart.subtotal} />
@@ -111,7 +133,7 @@ export function CartSheet({
           disabled={busy || !cart.lines.length}
           className="py-4 text-base"
         >
-          {busy ? "Mengirim…" : "Kirim pesanan"}
+          {busy ? "Mengirim…" : payWith === "QRIS" ? "Lanjut bayar QRIS" : "Kirim pesanan"}
         </Button>
       </form>
     </BottomSheet>

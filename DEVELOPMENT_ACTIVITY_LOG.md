@@ -265,3 +265,38 @@
 
 **Commit terkait:**
 - Menyambungkan web online ke Supabase
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Bukti bayar QRIS (`/meja/[nomor]` dan `/pos`)
+
+**Ringkasan:** Pelanggan yang memilih QRIS wajib melampirkan bukti bayar, lalu kasir menyetujui atau menolaknya sebelum pesanan masuk dapur.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan pilihan bayar di kasir atau QRIS saat mengirim pesanan
+- [x] Menambahkan langkah simpan QRIS, salin nominal, dan lampirkan bukti
+- [x] Menambahkan pemeriksaan bukti di POS dengan alasan penolakan
+
+#### UI Update
+- [x] Menampilkan status pembayaran di halaman pelanggan dan kartu pesanan POS
+
+#### Logic Update
+- [x] Pesanan QRIS tidak bisa diproses sebelum pembayarannya disetujui
+- [x] Bukti yang sedang dicek tidak bisa diganti
+- [x] Memberi peringatan jika gambar yang sama pernah dipakai
+
+#### Backend Update
+- [x] Menambahkan API kirim, lihat, setujui, dan tolak bukti bayar
+
+#### Database Update
+- [x] Menambahkan tabel `payment_proofs` dan kolom status QRIS di `orders`
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan bukti bayar QRIS dan persetujuan kasir

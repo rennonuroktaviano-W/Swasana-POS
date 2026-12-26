@@ -16,6 +16,7 @@ import { lowestPrice, searchMenu } from "@/lib/menu";
 import { ApiError } from "@/services/api-client";
 import { orderService } from "@/services/order-service";
 import type { MenuCategory, MenuItem } from "@/types/menu";
+import type { TablePayment } from "@/types/order";
 import { celebrate, flyTo } from "@/utils/effects";
 import { formatRupiah } from "@/utils/format-currency";
 import { createId } from "@/utils/uuid";
@@ -37,6 +38,7 @@ export function TableApp({
   const [selected, setSelected] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [customer, setCustomer] = useState("");
+  const [payWith, setPayWith] = useState<TablePayment>("Kasir");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const items = searchMenu(query, category);
@@ -52,6 +54,7 @@ export function TableApp({
         table,
         key: tableKey,
         customer,
+        payWith,
         items: cart.toInput(),
       });
       orderId.current = null;
@@ -60,7 +63,7 @@ export function TableApp({
       setCartOpen(false);
       setView("pesanan");
       window.scrollTo({ top: 0 });
-      window.setTimeout(celebrate, 350);
+      if (payWith === "Kasir") window.setTimeout(celebrate, 350);
     } catch (cause) {
       if (cause instanceof ApiError) orderId.current = null;
       setError(
@@ -248,6 +251,8 @@ export function TableApp({
             cart={cart}
             customer={customer}
             onCustomer={setCustomer}
+            payWith={payWith}
+            onPayWith={setPayWith}
             busy={busy}
             error={error}
             onSubmit={submit}

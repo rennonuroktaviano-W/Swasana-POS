@@ -14,7 +14,7 @@ import { toDay } from "@/utils/date";
 
 const MAX_WAITING_PER_TABLE = 5;
 
-function toOrder(row: postgres.Row): Order {
+export function toOrder(row: postgres.Row): Order {
   return {
     id: row.id,
     number: `SW${row.day.replaceAll("-", "")}-${String(row.seq).padStart(3, "0")}`,
@@ -28,6 +28,11 @@ function toOrder(row: postgres.Row): Order {
     total: row.total,
     status: row.status,
     payment: row.payment,
+    qris: row.qris_state && {
+      state: row.qris_state,
+      reason: row.qris_reason,
+      duplicate: row.qris_duplicate,
+    },
     createdAt: row.created_at.toISOString(),
   };
 }
@@ -112,7 +117,7 @@ type NewOrder = Pick<
   | "discount"
   | "status"
   | "payment"
->;
+> & { payWithQris?: boolean };
 
 async function assertTableHasRoom(sql: postgres.TransactionSql, table: number) {
   const [{ total }] = await sql`
@@ -138,12 +143,13 @@ async function insertOrder(order: NewOrder) {
 
     const [row] = await sql`
       insert into orders (id, day, seq, source, type, table_no, customer, items,
-        subtotal, discount, total, status, payment)
+        subtotal, discount, total, status, payment, qris_state)
       select ${order.id}::uuid, ${day}, coalesce(max(seq), 0) + 1,
         ${order.source}, ${order.type}, ${order.table}::int, ${order.customer},
         ${asJson(order.items)}, ${order.subtotal}::int, ${order.discount}::int,
         ${order.subtotal - order.discount}::int, ${order.status},
-        ${order.payment && asJson(order.payment)}::jsonb
+        ${order.payment && asJson(order.payment)}::jsonb,
+        ${order.payWithQris ? "kosong" : null}::text
       from orders where day = ${day}
       returning *`;
     return toOrder(row);
@@ -171,6 +177,7 @@ export function createTableOrder(table: number, input: unknown) {
     discount: 0,
     status: "baru",
     payment: null,
+    payWithQris: body.payWith === "QRIS",
   });
 }
 
@@ -241,6 +248,13 @@ export async function updateOrder(id: string, input: unknown) {
   if (!transitions[order.status].includes(next)) {
     throw new RequestError("Status pesanan sudah berubah.", 409);
   }
+  const isUnpaidQris = order.qris !== null && !order.payment;
+  if (order.status === "baru" && next === "diproses" && isUnpaidQris) {
+    throw new RequestError("Pembayaran QRIS belum disetujui.", 409);
+  }
+  if (next === "batal" && isUnpaidQris && order.qris?.state === "menunggu") {
+    throw new RequestError("Cek bukti bayarnya dulu sebelum membatalkan.", 409);
+  }
   if (next === "batal" && order.payment) {
     throw new RequestError("Pesanan yang sudah dibayar tidak bisa dibatalkan.");
   }
@@ -251,6 +265,7 @@ export async function updateOrder(id: string, input: unknown) {
     update orders set status = ${next}
     where id = ${order.id} and status = ${order.status}
       and (${next} <> 'batal' or payment is null)
+      and qris_state is not distinct from ${order.qris?.state ?? null}
     returning *`;
   if (!row) throw new RequestError("Status pesanan sudah berubah.", 409);
   return toOrder(row);

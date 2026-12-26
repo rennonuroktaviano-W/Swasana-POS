@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { QrisPayment } from "@/components/meja/qris-payment";
 import { Steam } from "@/components/shared/steam";
 import { usePolling } from "@/hooks/use-polling";
 import { orderService } from "@/services/order-service";
@@ -28,10 +28,38 @@ const copy: Record<OrderStatus, { title: string; text: string }> = {
   },
 };
 
+/** Selama belum diterima, yang penting bagi pelanggan adalah pembayarannya. */
+function currentCopy({ status, qris, payment }: Order) {
+  if (status !== "baru" || !qris || payment) return copy[status];
+  if (qris.state === "menunggu") {
+    return {
+      title: "Pembayaran dicek",
+      text: "Kasir sedang mencocokkan uang masuk.",
+    };
+  }
+  if (qris.state === "ditolak") {
+    return { title: "Bukti ditolak", text: "Kirim ulang bukti bayarmu." };
+  }
+  return {
+    title: "Bayar dengan QRIS",
+    text: "Pesanan dibuat setelah pembayaran disetujui.",
+  };
+}
+
 export function OrderTracker({ id }: { id: string }) {
   const [order, setOrder] = useState<Order | null>(null);
-  const [showQris, setShowQris] = useState(false);
-  const { error } = usePolling(() => orderService.track(id), setOrder, 4000);
+  const { refresh, error } = usePolling(
+    () => orderService.track(id),
+    setOrder,
+    4000,
+  );
+
+  function update(latest: Order) {
+    setOrder(latest);
+    // Membuang jawaban lama yang mungkin masih di jalan.
+    void refresh();
+  }
+
 
   if (!order) {
     return (
@@ -43,6 +71,9 @@ export function OrderTracker({ id }: { id: string }) {
 
   const stage = stages.indexOf(order.status);
   const isCancelled = order.status === "batal";
+  const needsProof =
+    order.qris?.state === "kosong" || order.qris?.state === "ditolak";
+  const heading = currentCopy(order);
 
   return (
     <article className="overflow-hidden rounded-[2rem] border-2 border-brand bg-card">
@@ -54,15 +85,15 @@ export function OrderTracker({ id }: { id: string }) {
         <div aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div
-              key={order.status}
+              key={heading.title}
               initial={{ y: 26, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -26, opacity: 0 }}
             >
               <h2 className="font-script text-4xl">
-                {copy[order.status].title}
+                {heading.title}
               </h2>
-              <p className="mt-1 text-sm">{copy[order.status].text}</p>
+              <p className="mt-1 text-sm">{heading.text}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -108,41 +139,26 @@ export function OrderTracker({ id }: { id: string }) {
           <p className="mt-3 text-sm font-semibold">
             Lunas dengan {order.payment.method}. Terima kasih!
           </p>
+        ) : isCancelled ? null : needsProof ? (
+          <QrisPayment order={order} onChange={update} />
+        ) : order.qris ? (
+          <p className="mt-3 text-sm text-muted">
+            Bukti sudah terkirim. Halaman ini berubah sendiri setelah kasir
+            selesai mengecek.
+          </p>
         ) : (
-          !isCancelled && (
-            <div className="mt-3 text-sm">
-              <p className="text-muted">
-                Bayar tunai di kasir, atau pakai QRIS lalu tunjukkan buktinya
-                ke kasir.
-              </p>
-              <button
-                type="button"
-                aria-expanded={showQris}
-                onClick={() => setShowQris((shown) => !shown)}
-                className="mt-2 py-1 font-semibold text-brand underline underline-offset-4"
-              >
-                {showQris ? "Sembunyikan QRIS" : "Tampilkan QRIS"}
-              </button>
-              <AnimatePresence>
-                {showQris && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <Image
-                      src="/qris.png"
-                      alt="Kode QRIS Warkop Swasana"
-                      width={1053}
-                      height={1494}
-                      className="mt-3 rounded-2xl border border-line"
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )
+          <div className="mt-3 text-sm">
+            <p className="text-muted">Bayar langsung di kasir.</p>
+            <button
+              type="button"
+              onClick={() =>
+                orderService.choosePayment(id, "QRIS").then(update, refresh)
+              }
+              className="mt-1 min-h-11 font-semibold text-brand underline underline-offset-4"
+            >
+              Bayar pakai QRIS
+            </button>
+          </div>
         )}
       </div>
     </article>

@@ -1,4 +1,4 @@
 export type ApiRequestOptions = Omit<RequestInit, "body"> & {
-  /** Data yang dikirim sebagai JSON. */
+  /** Dikirim sebagai JSON, kecuali Blob yang dikirim apa adanya. */
   body?: unknown;
 };

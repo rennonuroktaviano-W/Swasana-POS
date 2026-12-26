@@ -37,19 +37,94 @@ const columns: {
   },
 ];
 
+function paymentLabel({ payment, qris }: Order) {
+  if (payment) return "Lunas";
+  if (qris?.state === "menunggu") return "Cek bukti QRIS";
+  if (qris?.state === "ditolak") return "Bukti ditolak";
+  if (qris) return "Menunggu QRIS";
+  return "Belum bayar";
+}
+
 type OrderBoardProps = {
   orders: Order[];
   busyId: string | null;
   onStatus: (order: Order, status: OrderStatus) => void;
   onPay: (order: Order) => void;
+  onProof: (order: Order) => void;
   onReceipt: (order: Order) => void;
 };
+
+type OrderActionsProps = Pick<
+  OrderBoardProps,
+  "onStatus" | "onPay" | "onProof"
+> & { order: Order; busy: boolean; next: OrderStatus; action: string };
+
+function OrderActions({
+  order,
+  busy,
+  next,
+  action,
+  onStatus,
+  onPay,
+  onProof,
+}: OrderActionsProps) {
+  const isNew = order.status === "baru";
+  const isReady = order.status === "siap";
+  const isPaid = Boolean(order.payment);
+  const hasProof = !isPaid && order.qris?.state === "menunggu";
+  // Pesanan QRIS baru masuk dapur setelah pembayarannya beres.
+  const canAdvance = isPaid || (!isReady && !(isNew && order.qris));
+
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {!isPaid && !isReady && !hasProof && (
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Batalkan pesanan ${orderPlace(order)}?`)) {
+              onStatus(order, "batal");
+            }
+          }}
+          className="px-4"
+        >
+          {isNew ? "Tolak" : "Batalkan"}
+        </Button>
+      )}
+      {hasProof && (
+        <Button onClick={() => onProof(order)} className="flex-1 px-4">
+          Lihat bukti
+        </Button>
+      )}
+      {!isPaid && !hasProof && (!isNew || order.qris) && (
+        <Button
+          variant={isReady ? "solid" : "outline"}
+          onClick={() => onPay(order)}
+          className="flex-1 px-4"
+        >
+          {isNew ? "Bayar di kasir" : "Bayar"}
+        </Button>
+      )}
+      {canAdvance && (
+        <Button
+          variant={hasProof ? "outline" : "solid"}
+          disabled={busy}
+          onClick={() => onStatus(order, next)}
+          className="flex-1 px-4"
+        >
+          {action}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export function OrderBoard({
   orders,
   busyId,
   onStatus,
   onPay,
+  onProof,
   onReceipt,
 }: OrderBoardProps) {
   return (
@@ -106,7 +181,7 @@ export function OrderBoard({
                               : "bg-rose text-brand-deep"
                           }`}
                         >
-                          {order.payment ? "Lunas" : "Belum bayar"}
+                          {paymentLabel(order)}
                         </span>
                       </div>
                       <ul className="my-3 grid gap-1.5">
@@ -131,46 +206,15 @@ export function OrderBoard({
                           Struk
                         </button>
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {!order.payment && order.status !== "siap" && (
-                          <Button
-                            variant="outline"
-                            disabled={busyId === order.id}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `Batalkan pesanan ${orderPlace(order)}?`,
-                                )
-                              ) {
-                                onStatus(order, "batal");
-                              }
-                            }}
-                            className="px-4"
-                          >
-                            {order.status === "baru" ? "Tolak" : "Batalkan"}
-                          </Button>
-                        )}
-                        {!order.payment && order.status !== "baru" && (
-                          <Button
-                            variant={
-                              order.status === "siap" ? "solid" : "outline"
-                            }
-                            onClick={() => onPay(order)}
-                            className="flex-1 px-4"
-                          >
-                            Bayar
-                          </Button>
-                        )}
-                        {(order.payment || order.status !== "siap") && (
-                          <Button
-                            disabled={busyId === order.id}
-                            onClick={() => onStatus(order, column.next)}
-                            className="flex-1 px-4"
-                          >
-                            {column.action}
-                          </Button>
-                        )}
-                      </div>
+                      <OrderActions
+                        order={order}
+                        busy={busyId === order.id}
+                        next={column.next}
+                        action={column.action}
+                        onStatus={onStatus}
+                        onPay={onPay}
+                        onProof={onProof}
+                      />
                     </motion.article>
                   ))}
                 </AnimatePresence>

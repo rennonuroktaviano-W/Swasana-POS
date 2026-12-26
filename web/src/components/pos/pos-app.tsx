@@ -8,6 +8,7 @@ import { History } from "@/components/pos/history";
 import { MenuGrid } from "@/components/pos/menu-grid";
 import { OrderBoard } from "@/components/pos/order-board";
 import { PaymentDialog } from "@/components/pos/payment-dialog";
+import { ProofDialog } from "@/components/pos/proof-dialog";
 import { orderPlace } from "@/components/pos/receipt";
 import { ReceiptDialog } from "@/components/pos/receipt-dialog";
 import { Toast, type ToastMessage } from "@/components/pos/toast";
@@ -27,6 +28,12 @@ import { createId } from "@/utils/uuid";
 const views = ["Kasir", "Pesanan", "Riwayat"] as const;
 type View = (typeof views)[number];
 
+/** Pesanan yang menunggu tindakan kasir. QRIS tanpa bukti belum perlu dilihat. */
+const needsCashier = ({ status, qris, payment }: Order) =>
+  qris && !payment
+    ? qris.state === "menunggu"
+    : status === "baru";
+
 export function PosApp() {
   const cart = useCart();
   const cartTarget = useRef<HTMLElement>(null);
@@ -42,10 +49,15 @@ export function PosApp() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [paying, setPaying] = useState<Order | null>(null);
+  const [proofId, setProofId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Order | null>(null);
   const [message, setMessage] = useState<ToastMessage | null>(null);
 
-  const waiting = orders.filter((order) => order.status === "baru").length;
+  const waiting = orders.filter(needsCashier).length;
+
+  const checking = orders.find(
+    (order) => order.id === proofId && order.qris?.state === "menunggu",
+  );
 
   function notify(text: string) {
     const id = Date.now();
@@ -71,18 +83,18 @@ export function PosApp() {
   const { refresh, error } = usePolling(
     orderService.list,
     (latest) => {
-      const incoming = latest.filter((order) => order.status === "baru");
+      const incoming = latest.filter(needsCashier);
       const known = knownOrders.current;
       const fresh = known
         ? incoming.filter((order) => !known.has(order.id))
         : [];
-      knownOrders.current = new Set(latest.map((order) => order.id));
+      knownOrders.current = new Set(incoming.map((order) => order.id));
       if (fresh.length) {
         playNewOrder();
         notify(
           fresh.length === 1
-            ? `Pesanan baru: ${orderPlace(fresh[0])}`
-            : `${fresh.length} pesanan baru masuk`,
+            ? `${fresh[0].qris ? "Bukti QRIS masuk" : "Pesanan baru"}: ${orderPlace(fresh[0])}`
+            : `${fresh.length} pesanan perlu dicek`,
         );
       }
       setOrders(latest);
@@ -128,6 +140,24 @@ export function PosApp() {
       finishPayment(updated);
     } catch (cause) {
       handleError(cause);
+      void refresh();
+    }
+  }
+
+  async function answerProof(order: Order, reason?: string) {
+    setBusyId(order.id);
+    try {
+      if (reason) {
+        await orderService.rejectProof(order.id, reason);
+        notify(`Bukti ${orderPlace(order)} ditolak. Pelanggan diberi tahu.`);
+      } else {
+        finishPayment(await orderService.approveProof(order.id));
+      }
+      setProofId(null);
+    } catch (cause) {
+      handleError(cause);
+    } finally {
+      setBusyId(null);
       void refresh();
     }
   }
@@ -268,6 +298,7 @@ export function PosApp() {
               busyId={busyId}
               onStatus={changeStatus}
               onPay={setPaying}
+              onProof={(order) => setProofId(order.id)}
               onReceipt={setReceipt}
             />
           )}
@@ -308,6 +339,16 @@ export function PosApp() {
           subtotal={paying.total}
           onClose={() => setPaying(null)}
           onPay={(payment) => payOrder(paying, payment)}
+        />
+      )}
+      {checking && (
+        <ProofDialog
+          key={checking.id}
+          order={checking}
+          busy={busyId === checking.id}
+          onApprove={() => answerProof(checking)}
+          onReject={(reason) => answerProof(checking, reason)}
+          onClose={() => setProofId(null)}
         />
       )}
       {receipt && (

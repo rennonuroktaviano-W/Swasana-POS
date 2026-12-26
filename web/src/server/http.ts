@@ -20,7 +20,8 @@ export async function readJson(request: Request): Promise<unknown> {
 
 export async function respond(handler: () => unknown): Promise<Response> {
   try {
-    return Response.json(await handler());
+    const result = await handler();
+    return result instanceof Response ? result : Response.json(result);
   } catch (error) {
     if (error instanceof RequestError) {
       return Response.json({ error: error.message }, { status: error.status });

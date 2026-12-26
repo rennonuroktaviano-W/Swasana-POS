@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { siteConfig } from "@/lib/site-config";
+import { RequestError } from "@/server/http";
 
 export const SESSION_COOKIE = "swasana_pos";
 export const SESSION_SECONDS = 12 * 60 * 60;
@@ -46,6 +47,12 @@ export async function isCashier() {
     Number(expires) > Date.now() &&
     safeEqual(signature, sessionSignature(expires))
   );
+}
+
+export async function requireCashier() {
+  if (!(await isCashier())) {
+    throw new RequestError("Sesi kasir berakhir. Masuk lagi.", 401);
+  }
 }
 
 /** Kunci di QR meja, supaya nomor meja tidak bisa ditebak dari alamat. */
