@@ -7,3 +7,4 @@
 - Jalankan pemeriksaan di README masing-masing aplikasi sebelum commit.
 - Catat setiap task yang selesai di `DEVELOPMENT_ACTIVITY_LOG.md`.
 - Pesan commit memakai bahasa Indonesia sederhana tanpa prefix seperti `feat:`.
+- File logo untuk cetak dan media sosial ada di `docs/logo`. Warna merahnya `#a30f1a`.

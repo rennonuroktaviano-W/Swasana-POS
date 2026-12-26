@@ -495,3 +495,34 @@
 
 **Commit terkait:**
 - Menambahkan laporan keuangan dan export PDF
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Logo (`docs/logo`)
+
+**Ringkasan:** Menyediakan file logo Swasana untuk cetak dan media sosial.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan logo merah, logo putih, foto profil, dan stempel dalam format SVG dan PNG
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan file logo Swasana
