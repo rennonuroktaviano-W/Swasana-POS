@@ -300,3 +300,34 @@
 
 **Commit terkait:**
 - Menambahkan bukti bayar QRIS dan persetujuan kasir
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Pesananku (`/meja/[nomor]`)
+
+**Ringkasan:** Pesanan yang selesai atau dibatalkan hilang otomatis dari HP pelanggan setelah 10 menit. Riwayat di POS tetap ada.
+
+#### Fixed
+- [x] Pesanan lama tidak lagi menumpuk saat QR meja di-scan ulang
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Memberi tahu pelanggan bahwa pesanan selesai hilang setelah 10 menit
+
+#### Logic Update
+- [x] Membersihkan pesanan lama dari penyimpanan HP secara otomatis
+
+#### Backend Update
+- [x] API pelacakan berhenti menampilkan pesanan 10 menit setelah selesai, atau 12 jam setelah dibuat
+
+#### Database Update
+- [x] Menambahkan kolom `finished_at` di `orders`
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menghilangkan pesanan selesai dari halaman meja setelah 10 menit

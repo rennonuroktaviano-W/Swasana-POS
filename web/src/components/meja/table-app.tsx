@@ -29,7 +29,7 @@ export function TableApp({
   tableKey: string;
 }) {
   const cart = useCart();
-  const { ids, prepend } = useStoredIds(`swasana-meja-${table}`);
+  const { ids, prepend, remove } = useStoredIds(`swasana-meja-${table}`);
   const cartButton = useRef<HTMLButtonElement>(null);
   const orderId = useRef<string | null>(null);
   const [view, setView] = useState<"menu" | "pesanan">("menu");
@@ -42,6 +42,7 @@ export function TableApp({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const items = searchMenu(query, category);
+  const showOrders = view === "pesanan" && ids.length > 0;
 
   async function submit() {
     setBusy(true);
@@ -135,13 +136,17 @@ export function TableApp({
         </div>
       )}
 
-      {view === "pesanan" ? (
-        <main className="grid gap-5 px-5 pt-6">
-          {ids.map((id) => (
-            <OrderTracker key={id} id={id} />
-          ))}
-        </main>
-      ) : (
+      {/* Tetap terpasang saat menu dibuka supaya pesanan selesai ikut dibersihkan. */}
+      <section
+        aria-label="Pesananku"
+        hidden={!showOrders}
+        className="grid gap-5 px-5 pt-6 [&[hidden]]:hidden"
+      >
+        {ids.map((id) => (
+          <OrderTracker key={id} id={id} onDone={remove} />
+        ))}
+      </section>
+      {!showOrders && (
         <main>
           <h1 className="title-shadow px-5 pt-7 font-display text-4xl leading-tight text-brand">
             Mau pesan

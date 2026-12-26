@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QrisPayment } from "@/components/meja/qris-payment";
 import { Steam } from "@/components/shared/steam";
 import { usePolling } from "@/hooks/use-polling";
+import { ApiError } from "@/services/api-client";
 import { orderService } from "@/services/order-service";
 import type { Order, OrderStatus } from "@/types/order";
 import { formatRupiah } from "@/utils/format-currency";
@@ -21,7 +22,10 @@ const copy: Record<OrderStatus, { title: string; text: string }> = {
     text: "Dapur sedang menyiapkan pesananmu.",
   },
   siap: { title: "Siap diantar!", text: "Pesananmu segera sampai di meja." },
-  selesai: { title: "Selamat menikmati!", text: "Terima kasih sudah mampir." },
+  selesai: {
+    title: "Selamat menikmati!",
+    text: "Terima kasih sudah mampir. Pesanan ini hilang otomatis setelah 10 menit.",
+  },
   batal: {
     title: "Pesanan dibatalkan",
     text: "Tanyakan ke kasir atau buat pesanan baru.",
@@ -46,7 +50,13 @@ function currentCopy({ status, qris, payment }: Order) {
   };
 }
 
-export function OrderTracker({ id }: { id: string }) {
+type OrderTrackerProps = {
+  id: string;
+  /** Dipanggil saat pesanan tidak perlu ditampilkan lagi di HP ini. */
+  onDone: (id: string) => void;
+};
+
+export function OrderTracker({ id, onDone }: OrderTrackerProps) {
   const [order, setOrder] = useState<Order | null>(null);
   const { refresh, error } = usePolling(
     () => orderService.track(id),
@@ -60,6 +70,11 @@ export function OrderTracker({ id }: { id: string }) {
     void refresh();
   }
 
+  // Server berhenti menampilkan pesanan 10 menit setelah selesai.
+  const isGone = error instanceof ApiError && error.status === 404;
+  useEffect(() => {
+    if (isGone) onDone(id);
+  }, [id, isGone, onDone]);
 
   if (!order) {
     return (

@@ -105,6 +105,21 @@ export async function getOrder(id: string) {
   return order;
 }
 
+/**
+ * Pesanan untuk HP pelanggan. Hilang 10 menit setelah selesai, supaya pelanggan
+ * berikutnya di meja yang sama tidak melihat pesanan lama.
+ */
+export async function trackOrder(id: string) {
+  const [row] = await database()`
+    select * from orders
+    where id = ${parseId(id)}
+      and created_at > now() - interval '12 hours'
+      and (status not in ('selesai', 'batal')
+        or coalesce(finished_at, created_at) > now() - interval '10 minutes')`;
+  if (!row) throw new RequestError("Pesanan tidak ditemukan.", 404);
+  return toOrder(row);
+}
+
 type NewOrder = Pick<
   Order,
   | "id"
@@ -262,7 +277,10 @@ export async function updateOrder(id: string, input: unknown) {
     throw new RequestError("Terima pembayaran sebelum menyelesaikan pesanan.");
   }
   const [row] = await database()`
-    update orders set status = ${next}
+    update orders
+    set status = ${next},
+      finished_at = case
+        when ${next} in ('selesai', 'batal') then now() else finished_at end
     where id = ${order.id} and status = ${order.status}
       and (${next} <> 'batal' or payment is null)
       and qris_state is not distinct from ${order.qris?.state ?? null}

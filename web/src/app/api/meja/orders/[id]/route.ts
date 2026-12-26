@@ -1,5 +1,5 @@
 import { readJson, respond } from "@/server/http";
-import { getOrder } from "@/server/orders";
+import { trackOrder } from "@/server/orders";
 import { choosePayment } from "@/server/qris";
 
 /** Kode pesanan acak berfungsi sebagai kunci, hanya pemesan yang memilikinya. */
@@ -9,7 +9,7 @@ export async function GET(
 ) {
   const { id } = await params;
   void request.headers;
-  return respond(() => getOrder(id));
+  return respond(() => trackOrder(id));
 }
 
 /** Pelanggan mengganti cara bayar. */
