@@ -15,6 +15,8 @@ export function database() {
     // Transaction pooler Supabase tidak mendukung prepared statement.
     prepare: false,
     max: 5,
+    // Pooler macet jika beberapa query ditumpuk di satu koneksi.
+    max_pipeline: 1,
     idle_timeout: 20,
     connect_timeout: 10,
   });

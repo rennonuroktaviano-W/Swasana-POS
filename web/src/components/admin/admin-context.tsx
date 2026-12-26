@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { Toast, type ToastMessage } from "@/components/pos/toast";
+import { clearResources } from "@/hooks/use-resource";
 import { ApiError, apiRequest } from "@/services/api-client";
 
 type Send = <T = unknown>(
@@ -42,13 +43,18 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     timer.current = window.setTimeout(() => setToast(null), 3500);
   }, []);
   // Halaman dirender ulang di server, yang lalu menampilkan form masuk.
-  const expired = useCallback(() => router.refresh(), [router]);
+  const expired = useCallback(() => {
+    clearResources();
+    router.refresh();
+  }, [router]);
 
   const send = useCallback<Send>(
     async (path, method, body, success) => {
       setPending((count) => count + 1);
       try {
         const data = await apiRequest(path, { method, body });
+        // Perubahan bisa memengaruhi halaman lain, misalnya jadwal dan gaji.
+        clearResources();
         if (success) notify(success);
         return data as never;
       } catch (cause) {

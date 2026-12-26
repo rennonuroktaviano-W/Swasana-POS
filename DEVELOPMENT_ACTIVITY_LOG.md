@@ -397,3 +397,34 @@
 
 **Commit terkait:**
 - Menambahkan HRIS karyawan dan halaman admin
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Admin (`/admin`) dan koneksi database
+
+**Ringkasan:** Memperbaiki halaman admin yang terus menampilkan "Memuat data".
+
+#### Fixed
+- [x] Query yang ditumpuk di satu koneksi macet di pooler Supabase, sekarang satu koneksi menjalankan satu query
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Halaman admin yang pernah dibuka langsung menampilkan data terakhir sambil diperbarui
+
+#### Logic Update
+- [x] Permintaan data yang tidak dijawab dalam 20 detik menampilkan pesan, tidak menunggu terus
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Memperbaiki data admin yang lama dimuat

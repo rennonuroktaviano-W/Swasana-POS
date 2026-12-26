@@ -24,6 +24,8 @@ export async function apiRequest<T>(
   }
 
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
+    // Membaca data tidak boleh menunggu tanpa akhir. Kiriman dibiarkan selesai.
+    signal: options.method ? undefined : AbortSignal.timeout(20_000),
     ...options,
     headers: requestHeaders,
     body: body === undefined || isFile ? body : JSON.stringify(body),

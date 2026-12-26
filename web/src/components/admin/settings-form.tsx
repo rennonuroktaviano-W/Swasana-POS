@@ -217,7 +217,7 @@ function Announcements() {
 
 export function SettingsPage() {
   const [saved, setSaved] = useState<HrisSettings | null>(null);
-  const { data, error } = useResource<HrisSettings>("/api/admin/pengaturan");
+  const { data, error } = useResource<HrisSettings>("/api/admin/pengaturan", false);
   // Isian yang sedang diketik tidak ditimpa saat data dimuat ulang.
   if (data && !saved) setSaved(data);
 
