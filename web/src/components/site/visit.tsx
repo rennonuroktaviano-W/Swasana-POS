@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { useOpenStatus } from "@/hooks/use-open-status";
@@ -58,14 +57,8 @@ export function Visit() {
             </div>
           </dl>
         </div>
-        <div className="mt-16 flex items-end justify-between gap-6 border-t-2 border-dashed border-rose pt-6">
+        <div className="mt-16 border-t-2 border-dashed border-rose pt-6">
           <BrandLogo className="text-3xl" />
-          <Link
-            href="/pos"
-            className="text-sm font-medium text-muted hover:text-brand"
-          >
-            Masuk kasir
-          </Link>
         </div>
       </motion.div>
     </footer>

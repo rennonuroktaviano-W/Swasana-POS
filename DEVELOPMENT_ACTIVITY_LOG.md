@@ -331,3 +331,34 @@
 
 **Commit terkait:**
 - Menghilangkan pesanan selesai dari halaman meja setelah 10 menit
+
+---
+
+### Project: Swasana POS
+**Modul/Halaman:** Company Profile (`/`)
+
+**Ringkasan:** Tautan "Masuk kasir" dihapus dari bagian bawah website supaya halaman kasir tidak terlihat pengunjung.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Menghapus tautan "Masuk kasir" dari footer
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menghapus tautan kasir dari company profile
